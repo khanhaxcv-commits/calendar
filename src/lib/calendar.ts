@@ -12,6 +12,8 @@ export interface DayCell {
   weekdayIndex: number
   lunar: LunarDate
   holidays: Holiday[]
+  /** Ngày thuộc tháng trước/sau, hiển thị mờ để lấp đầy lưới */
+  outside: boolean
   isSunday: boolean
   isSaturday: boolean
   isDayOff: boolean
@@ -21,8 +23,8 @@ export interface DayCell {
 export interface MonthData {
   month: number
   year: number
-  /** 6 hàng × 7 cột tối đa; null = ô trống */
-  weeks: (DayCell | null)[][]
+  /** 4–6 hàng × 7 cột, ô đầu/cuối có thể thuộc tháng liền kề */
+  weeks: DayCell[][]
 }
 
 function daysInMonth(month: number, year: number): number {
@@ -33,33 +35,37 @@ export function buildMonth(month: number, year: number, today = new Date()): Mon
   const total = daysInMonth(month, year)
   // getDay(): 0 = CN … 6 = T7 → đổi về 0 = T2 … 6 = CN
   const firstWeekday = (new Date(year, month - 1, 1).getDay() + 6) % 7
+  const cellCount = Math.ceil((firstWeekday + total) / 7) * 7
 
-  const cells: (DayCell | null)[] = Array.from({ length: firstWeekday }, () => null)
-  for (let d = 1; d <= total; d++) {
-    const weekdayIndex = (firstWeekday + d - 1) % 7
-    const lunar = solarToLunar(d, month, year)
-    const next = new Date(year, month - 1, d + 1)
+  const cells: DayCell[] = []
+  for (let i = 0; i < cellCount; i++) {
+    // Ngày tương ứng với ô i; có thể thuộc tháng trước hoặc tháng sau
+    const date = new Date(year, month - 1, 1 - firstWeekday + i)
+    const d = date.getDate()
+    const m = date.getMonth() + 1
+    const y = date.getFullYear()
+    const weekdayIndex = i % 7
+    const lunar = solarToLunar(d, m, y)
+    const next = new Date(y, m - 1, d + 1)
     const nextLunar = solarToLunar(next.getDate(), next.getMonth() + 1, next.getFullYear())
     const isEve = nextLunar.day === 1 && nextLunar.month === 1 && !nextLunar.leap
-    const holidays = getHolidays(d, month, lunar, isEve)
-    const isSunday = weekdayIndex === 6
+    const holidays = getHolidays(d, m, lunar, isEve)
     cells.push({
       day: d,
-      month,
-      year,
+      month: m,
+      year: y,
       weekdayIndex,
       lunar,
       holidays,
-      isSunday,
+      outside: m !== month,
+      isSunday: weekdayIndex === 6,
       isSaturday: weekdayIndex === 5,
       isDayOff: holidays.some((h) => h.dayOff),
-      isToday:
-        today.getDate() === d && today.getMonth() + 1 === month && today.getFullYear() === year,
+      isToday: today.getDate() === d && today.getMonth() + 1 === m && today.getFullYear() === y,
     })
   }
-  while (cells.length % 7 !== 0) cells.push(null)
 
-  const weeks: (DayCell | null)[][] = []
+  const weeks: DayCell[][] = []
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7))
   return { month, year, weeks }
 }

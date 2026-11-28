@@ -1,7 +1,9 @@
 import { animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MAX_YEAR, MIN_YEAR, shiftMonth } from '../lib/calendar'
-import { MonthPage } from './MonthPage'
+import { DESIGN } from '../lib/design'
+import { CalendarSheet } from './CalendarSheet'
+import type { Variant } from './MonthCalendar'
 
 interface YM {
   month: number
@@ -21,6 +23,35 @@ interface Flip {
 const FLIP_DURATION = 0.75
 const EASE: [number, number, number, number] = [0.45, 0.05, 0.25, 1]
 
+const DESKTOP_QUERY = '(min-width: 640px)'
+
+/** Chọn bố cục (ngang/dọc) theo màn hình và tính tỉ lệ scale tờ lịch theo bề rộng khung. */
+function useSheetLayout(ref: React.RefObject<HTMLDivElement | null>) {
+  const [variant, setVariant] = useState<Variant>(() =>
+    window.matchMedia(DESKTOP_QUERY).matches ? 'desktop' : 'mobile',
+  )
+  const [width, setWidth] = useState(0)
+
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP_QUERY)
+    const onChange = () => setVariant(mq.matches ? 'desktop' : 'mobile')
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ref])
+
+  return { variant, scale: width / DESIGN[variant].w }
+}
+
+type Layout = ReturnType<typeof useSheetLayout>
+
 function initialMonth(): YM {
   const now = new Date()
   const year = Math.min(MAX_YEAR, Math.max(MIN_YEAR, now.getFullYear()))
@@ -28,7 +59,7 @@ function initialMonth(): YM {
 }
 
 /** Tờ lịch đang lật: mặt trước là trang tháng, mặt sau là mặt giấy trắng. */
-function FlippingSheet({ page, angle }: { page: YM; angle: MotionValue<number> }) {
+function FlippingSheet({ page, angle, layout }: { page: YM; angle: MotionValue<number>; layout: Layout }) {
   const frontShade = useTransform(angle, [0, 90], [0, 0.45])
   const backShade = useTransform(angle, [90, 180], [0.35, 0])
   const opacity = useTransform(angle, [0, 130, 180], [1, 1, 0])
@@ -38,8 +69,8 @@ function FlippingSheet({ page, angle }: { page: YM; angle: MotionValue<number> }
       className="absolute inset-0 z-20"
       style={{ rotateX: angle, transformOrigin: 'top center', transformStyle: 'preserve-3d', opacity }}
     >
-      <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden' }}>
-        <MonthPage month={page.month} year={page.year} />
+      <div className="absolute inset-0 overflow-hidden rounded-2xl" style={{ backfaceVisibility: 'hidden' }}>
+        <CalendarSheet month={page.month} year={page.year} {...layout} />
         <motion.div
           className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-t from-black to-black/30"
           style={{ opacity: frontShade }}
@@ -81,6 +112,7 @@ export function FlipCalendar() {
   const flipping = useRef(false)
   const stageRef = useRef<HTMLDivElement>(null)
 
+  const layout = useSheetLayout(stageRef)
   const baseShadow = useTransform(angle, [0, 90, 180], [0.3, 0.12, 0])
 
   /** Bắt đầu một lần lật (đặt góc khởi đầu), trả về false nếu không lật được. */
@@ -238,8 +270,8 @@ export function FlipCalendar() {
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
         >
-          <div className="absolute inset-0">
-            <MonthPage month={basePage.month} year={basePage.year} />
+          <div className="absolute inset-0 overflow-hidden rounded-2xl">
+            <CalendarSheet month={basePage.month} year={basePage.year} {...layout} />
             {flip && (
               <motion.div
                 className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-b from-black/80 to-transparent"
@@ -247,7 +279,7 @@ export function FlipCalendar() {
               />
             )}
           </div>
-          {sheetPage && <FlippingSheet page={sheetPage} angle={angle} />}
+          {sheetPage && <FlippingSheet page={sheetPage} angle={angle} layout={layout} />}
         </div>
 
         <Binding />
