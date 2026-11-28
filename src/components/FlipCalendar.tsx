@@ -1,0 +1,301 @@
+import { animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { MAX_YEAR, MIN_YEAR, shiftMonth } from '../lib/calendar'
+import { MonthPage } from './MonthPage'
+
+interface YM {
+  month: number
+  year: number
+}
+
+/**
+ * Một lần lật:
+ * - dir = 1 (tháng sau): tờ hiện tại lật từ 0° → 180° lên trên, lộ ra tờ `target` bên dưới.
+ * - dir = -1 (tháng trước): tờ `target` lật từ 180° → 0° úp xuống, che tờ hiện tại.
+ */
+interface Flip {
+  dir: 1 | -1
+  target: YM
+}
+
+const FLIP_DURATION = 0.75
+const EASE: [number, number, number, number] = [0.45, 0.05, 0.25, 1]
+
+function initialMonth(): YM {
+  const now = new Date()
+  const year = Math.min(MAX_YEAR, Math.max(MIN_YEAR, now.getFullYear()))
+  return { month: year === now.getFullYear() ? now.getMonth() + 1 : 1, year }
+}
+
+/** Tờ lịch đang lật: mặt trước là trang tháng, mặt sau là mặt giấy trắng. */
+function FlippingSheet({ page, angle }: { page: YM; angle: MotionValue<number> }) {
+  const frontShade = useTransform(angle, [0, 90], [0, 0.45])
+  const backShade = useTransform(angle, [90, 180], [0.35, 0])
+  const opacity = useTransform(angle, [0, 130, 180], [1, 1, 0])
+
+  return (
+    <motion.div
+      className="absolute inset-0 z-20"
+      style={{ rotateX: angle, transformOrigin: 'top center', transformStyle: 'preserve-3d', opacity }}
+    >
+      <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden' }}>
+        <MonthPage month={page.month} year={page.year} />
+        <motion.div
+          className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-t from-black to-black/30"
+          style={{ opacity: frontShade }}
+        />
+      </div>
+      <div
+        className="absolute inset-0 rounded-2xl bg-gradient-to-b from-stone-100 to-stone-200"
+        style={{ backfaceVisibility: 'hidden', transform: 'rotateX(180deg)' }}
+      >
+        <motion.div className="absolute inset-0 rounded-2xl bg-black" style={{ opacity: backShade }} />
+      </div>
+    </motion.div>
+  )
+}
+
+/** Gáy lịch: thanh treo + các khoen lò xo. */
+function Binding() {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 -top-4 z-30 flex justify-center sm:-top-5">
+      <div className="absolute top-1.5 h-3 w-[96%] rounded-full bg-gradient-to-b from-stone-700 to-stone-900 shadow-md sm:h-4" />
+      <div className="relative flex w-[90%] justify-between">
+        {Array.from({ length: 22 }, (_, i) => (
+          <span
+            key={i}
+            className={`h-7 w-1.5 rounded-full bg-gradient-to-r from-stone-400 via-stone-100 to-stone-500 shadow sm:h-9 sm:w-2 ${
+              i % 2 ? 'max-sm:hidden' : ''
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function FlipCalendar() {
+  const [current, setCurrent] = useState<YM>(initialMonth)
+  const [flip, setFlip] = useState<Flip | null>(null)
+  const angle = useMotionValue(0)
+  const flipping = useRef(false)
+  const stageRef = useRef<HTMLDivElement>(null)
+
+  const baseShadow = useTransform(angle, [0, 90, 180], [0.3, 0.12, 0])
+
+  /** Bắt đầu một lần lật (đặt góc khởi đầu), trả về false nếu không lật được. */
+  const beginFlip = useCallback(
+    (target: YM | null, dir: 1 | -1): boolean => {
+      if (!target || flipping.current) return false
+      flipping.current = true
+      angle.set(dir === 1 ? 0 : 180)
+      setFlip({ dir, target })
+      return true
+    },
+    [angle],
+  )
+
+  /** Chạy animation tới đích (hoàn tất) hoặc quay về (hủy). */
+  const settle = useCallback(
+    (f: Flip, complete: boolean, duration = FLIP_DURATION) => {
+      const end = complete === (f.dir === 1) ? 180 : 0
+      const finish = () => {
+        if (complete) setCurrent(f.target)
+        setFlip(null)
+        angle.set(0)
+        flipping.current = false
+      }
+      // Kéo hết cỡ thì tờ lịch đã ở vị trí cuối: không có gì để animate
+      if (Math.abs(angle.get() - end) < 0.5) {
+        finish()
+        return
+      }
+      animate(angle, end, { duration, ease: EASE, onComplete: finish })
+    },
+    [angle],
+  )
+
+  const goTo = useCallback(
+    (target: YM | null, dir: 1 | -1) => {
+      if (!beginFlip(target, dir)) return
+      settle({ dir, target: target! }, true)
+    },
+    [beginFlip, settle],
+  )
+
+  const next = useCallback(
+    () => goTo(shiftMonth(current.month, current.year, 1), 1),
+    [current, goTo],
+  )
+  const prev = useCallback(
+    () => goTo(shiftMonth(current.month, current.year, -1), -1),
+    [current, goTo],
+  )
+
+  const jumpYear = (year: number) => {
+    if (year === current.year) return
+    goTo({ month: current.month, year }, year > current.year ? 1 : -1)
+  }
+
+  // Phím tắt
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLSelectElement) return
+      if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) {
+        e.preventDefault()
+        next()
+      } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) {
+        e.preventDefault()
+        prev()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [next, prev])
+
+  // Kéo/vuốt: kéo lên = tháng sau, kéo xuống = tháng trước
+  const drag = useRef<{
+    startY: number
+    lastY: number
+    lastT: number
+    velocity: number
+    flip: Flip | null
+  } | null>(null)
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (flipping.current || e.button !== 0) return
+    drag.current = { startY: e.clientY, lastY: e.clientY, lastT: e.timeStamp, velocity: 0, flip: null }
+    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+  }
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current
+    if (!d) return
+    const dy = e.clientY - d.startY
+    const dt = e.timeStamp - d.lastT
+    if (dt > 0) d.velocity = (e.clientY - d.lastY) / dt
+    d.lastY = e.clientY
+    d.lastT = e.timeStamp
+
+    if (!d.flip) {
+      if (Math.abs(dy) < 8) return
+      const dir: 1 | -1 = dy < 0 ? 1 : -1
+      const target = shiftMonth(current.month, current.year, dir)
+      if (!beginFlip(target, dir)) {
+        drag.current = null
+        return
+      }
+      d.flip = { dir, target: target! }
+    }
+
+    const h = stageRef.current?.offsetHeight ?? 600
+    const progress = Math.min(1, Math.max(0, (d.flip.dir === 1 ? -dy : dy) / (h * 0.8)))
+    angle.set(d.flip.dir === 1 ? progress * 180 : 180 - progress * 180)
+  }
+
+  const onPointerUp = () => {
+    const d = drag.current
+    drag.current = null
+    if (!d?.flip) return
+    const a = angle.get()
+    const progress = d.flip.dir === 1 ? a / 180 : 1 - a / 180
+    // vận tốc theo hướng lật (px/ms)
+    const v = d.flip.dir === 1 ? -d.velocity : d.velocity
+    const complete = v > 0.5 || (progress > 0.35 && v > -0.3)
+    const remaining = complete ? 1 - progress : progress
+    settle(d.flip, complete, Math.max(0.25, FLIP_DURATION * remaining))
+  }
+
+  // Trang nằm dưới và tờ đang lật
+  let basePage: YM = current
+  let sheetPage: YM | null = null
+  if (flip?.dir === 1) {
+    basePage = flip.target
+    sheetPage = current
+  } else if (flip?.dir === -1) {
+    basePage = current
+    sheetPage = flip.target
+  }
+
+  const shown = flip?.target ?? current
+  const canPrev = !!shiftMonth(current.month, current.year, -1)
+  const canNext = !!shiftMonth(current.month, current.year, 1)
+  const years = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => MIN_YEAR + i)
+
+  return (
+    <div className="flex w-full flex-col items-center gap-5 sm:gap-7">
+      {/* Cuốn lịch */}
+      <div className="calendar-size relative mt-5" style={{ perspective: 2600 }}>
+        {/* Các tờ lịch phía sau tạo độ dày */}
+        <div className="absolute inset-x-1 top-1.5 -bottom-1.5 rounded-2xl bg-stone-50 shadow-sm" />
+        <div className="absolute inset-x-2 top-3 -bottom-3 rounded-2xl bg-stone-100 shadow-lg" />
+
+        <div
+          ref={stageRef}
+          className="relative h-full w-full cursor-grab touch-none active:cursor-grabbing"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        >
+          <div className="absolute inset-0">
+            <MonthPage month={basePage.month} year={basePage.year} />
+            {flip && (
+              <motion.div
+                className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-b from-black/80 to-transparent"
+                style={{ opacity: baseShadow }}
+              />
+            )}
+          </div>
+          {sheetPage && <FlippingSheet page={sheetPage} angle={angle} />}
+        </div>
+
+        <Binding />
+      </div>
+
+      {/* Điều khiển */}
+      <div className="flex items-center gap-2 sm:gap-4">
+        <button
+          type="button"
+          onClick={prev}
+          disabled={!canPrev}
+          aria-label="Tháng trước"
+          className="flex h-11 items-center gap-1 rounded-full bg-white px-4 text-sm font-semibold text-brand-600 shadow-md transition hover:bg-brand-50 active:scale-95 disabled:opacity-40 disabled:hover:bg-white"
+        >
+          <span aria-hidden>◀</span>
+          <span className="hidden sm:inline">Tháng trước</span>
+        </button>
+
+        <label className="flex h-11 items-center gap-2 rounded-full bg-gradient-to-b from-brand-400 to-brand-600 px-4 text-sm font-semibold text-white shadow-md">
+          <span className="hidden sm:inline">Năm</span>
+          <select
+            value={shown.year}
+            onChange={(e) => jumpYear(Number(e.target.value))}
+            className="cursor-pointer bg-transparent font-bold outline-none [&>option]:text-stone-900"
+          >
+            {years.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <button
+          type="button"
+          onClick={next}
+          disabled={!canNext}
+          aria-label="Tháng sau"
+          className="flex h-11 items-center gap-1 rounded-full bg-white px-4 text-sm font-semibold text-brand-600 shadow-md transition hover:bg-brand-50 active:scale-95 disabled:opacity-40 disabled:hover:bg-white"
+        >
+          <span className="hidden sm:inline">Tháng sau</span>
+          <span aria-hidden>▶</span>
+        </button>
+      </div>
+
+      <p className="text-center text-xs text-stone-500">
+        Kéo hoặc vuốt tờ lịch lên để sang tháng sau, xuống để về tháng trước<span className="hidden sm:inline"> · Phím ← →</span>
+      </p>
+    </div>
+  )
+}

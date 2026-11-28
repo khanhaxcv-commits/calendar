@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #fff4ec;
+  --color-brand-400: #ff8a3d;
+  --color-brand-500: #f97316;
+  --color-brand-600: #ea580c;
+  --color-sat-500: #d9541a;
+  --color-sat-600: #b8430f;
+  --color-sun-500: #e5262e;
+  --color-sun-600: #c81e25;
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top, #fff7f0 0%, #f3e9e0 60%, #e9ddd2 100%);
+  color: #1f1f1f;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Kích thước cuốn lịch: dọc trên điện thoại, ngang trên máy tính, luôn vừa màn hình */
+.calendar-size {
+  width: min(100%, 520px, calc((100dvh - 200px) * 0.75));
+  aspect-ratio: 3 / 4;
+}
+@media (min-width: 640px) {
+  .calendar-size {
+    width: min(100%, 1000px, calc((100dvh - 210px) * 1.5));
+    aspect-ratio: 3 / 2;
+  }
+}
