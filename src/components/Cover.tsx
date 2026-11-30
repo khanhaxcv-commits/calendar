@@ -98,7 +98,7 @@ function Photo({ src, w, h, radius = 18 }: { src: string; w: number; h: number; 
   )
 }
 
-/** Dải xanh đậm vát chéo + 2 vạch cam ở cuối */
+/** Dải xanh đậm vát chéo */
 function Ribbon({ children, fontSize, padY = 0.45 }: { children: ReactNode; fontSize: number; padY?: number }) {
   return (
     <div className="flex items-stretch" style={{ fontSize }}>
@@ -112,11 +112,6 @@ function Ribbon({ children, fontSize, padY = 0.45 }: { children: ReactNode; font
         }}
       >
         {children}
-      </div>
-      <div className="flex shrink-0" style={{ marginLeft: '0.15em' }}>
-        {[0, 1].map((i) => (
-          <span key={i} className="bg-brand-500" style={{ width: '0.45em', marginLeft: '0.2em', clipPath: 'polygon(60% 0, 100% 0, 40% 100%, 0 100%)' }} />
-        ))}
       </div>
     </div>
   )
