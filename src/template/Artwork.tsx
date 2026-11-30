@@ -5,7 +5,7 @@
  * cho mặt sau, &guide=1 để thấy vùng lịch).
  */
 import { BRAND } from '../brand'
-import { ClockIcon, GlobeIcon, NoteBookIcon, PhoneIcon, PinIcon } from '../components/icons'
+import { ClockIcon, GlobeIcon, PenIcon, PhoneIcon, PinIcon } from '../components/icons'
 import type { Variant } from '../components/MonthCalendar'
 import { At, Company, DesktopBackground, DesktopFooter, DesktopHeader, Logo } from '../components/SheetParts'
 import { DESIGN, PAGE_PAD, type Side } from '../lib/design'
@@ -50,7 +50,7 @@ function NotesPanel({ w, h, headerH, lineGap, fontSize }: { w: number; h: number
         className="flex shrink-0 items-center gap-3 bg-gradient-to-b from-brand-400 to-brand-600 px-5 font-bold text-white"
         style={{ height: headerH, fontSize }}
       >
-        <NoteBookIcon className="shrink-0 text-[1.35em]" />
+        <PenIcon className="shrink-0 text-[1.35em]" />
         Ghi chú
       </div>
       <div className="relative flex-1 px-5">
@@ -82,7 +82,7 @@ function DesktopArtwork({ side, month }: { side: Side; month: number }) {
         </At>
       ) : (
         <At x={RIGHT_X} y={226.4}>
-          <NotesPanel w={RIGHT_W} h={533} headerH={31} lineGap={40} fontSize={17} />
+          <NotesPanel w={RIGHT_W} h={533} headerH={38} lineGap={40} fontSize={20} />
         </At>
       )}
 

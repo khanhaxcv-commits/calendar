@@ -20,14 +20,14 @@ const EN_MONTHS = [
 
 /** Cỡ chữ (px) theo bố cục; tháng 6 hàng dùng cỡ nhỏ hơn để vừa ô. */
 const SIZES = {
-  desktop: { title: 34, en: 22, head: 15, num: 30, lunar: 16, holiday: 12 },
-  desktopCompact: { title: 34, en: 22, head: 15, num: 26, lunar: 14, holiday: 11 },
+  desktop: { title: 34, en: 22, head: 18, num: 30, lunar: 16, holiday: 12 },
+  desktopCompact: { title: 34, en: 22, head: 18, num: 26, lunar: 14, holiday: 11 },
   // Mặt sau: "ngày | âm" chung một hàng nên chữ nhỏ hơn mặt trước
-  desktopBack: { title: 34, en: 22, head: 15, num: 26, lunar: 13, holiday: 10 },
+  desktopBack: { title: 34, en: 22, head: 18, num: 26, lunar: 13, holiday: 10 },
   mobile: { title: 26, en: 15, head: 13, num: 22, lunar: 11, holiday: 8.5 },
 }
 /** Chiều cao 1 hàng ngày (px) ở bản ngang */
-const ROW_H = 100
+const ROW_H = 98.6
 type Size = (typeof SIZES)['desktop']
 
 function headerColor(i: number): string {
@@ -159,7 +159,7 @@ export function MonthCalendar({
           {WEEKDAYS.map((w, i) => (
             <div
               key={w.full}
-              className={`py-2 text-center leading-none font-semibold text-white ${headerColor(i)} ${
+              className={`${desktop ? 'py-[10px]' : 'py-2'} text-center leading-none font-semibold text-white ${headerColor(i)} ${
                 i < 6 ? 'border-r border-white/30' : ''
               }`}
               style={{ fontSize: size.head }}

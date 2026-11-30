@@ -15,5 +15,5 @@ export const MailIcon = (p: IconProps) => <Fa name="envelope" {...p} />
 export const ClockIcon = (p: IconProps) => <Fa name="clock" {...p} />
 export const PinIcon = (p: IconProps) => <Fa name="location-dot" {...p} />
 export const TaxIcon = (p: IconProps) => <Fa name="file-invoice" {...p} />
-export const NoteBookIcon = (p: IconProps) => <Fa name="notebook" {...p} />
+export const PenIcon = (p: IconProps) => <Fa name="pen-line" {...p} />
 export const AwardIcon = (p: IconProps) => <Fa name="award" {...p} />
