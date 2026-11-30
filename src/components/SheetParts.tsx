@@ -3,6 +3,7 @@
  * Dùng cho ảnh nền trang tháng (template/Artwork.tsx) và trang bìa (components/Cover.tsx).
  */
 import type { CSSProperties, ReactNode } from 'react'
+import { PAGE_PAD } from '../lib/design'
 import { BRAND } from '../brand'
 import { ClockIcon, GlobeIcon, MailIcon, PhoneIcon, PinIcon } from './icons'
 
@@ -69,16 +70,16 @@ function CompanyCentered() {
 export function DesktopHeader() {
   return (
     <>
-      {/* Năm 2027: ảnh chữ cam có vệt cong, đặt góc phải cùng hàng với logo và tên công ty */}
+      {/* Năm 2027: ảnh đã cắt sát chữ, mép phải thẳng với lề PAGE_PAD, canh giữa theo hàng logo */}
       <img
         src="/covers/bold-orange-2027-with-swooshes.png"
         alt="2027"
         draggable={false}
         className="absolute"
-        style={{ right: 44, top: 38, height: 100, width: 'auto' }}
+        style={{ right: PAGE_PAD, top: 43, height: 90, width: 'auto' }}
       />
 
-      <At x={36} y={38} style={{ display: 'flex', alignItems: 'center', gap: 22, height: 100 }}>
+      <At x={PAGE_PAD} y={38} style={{ display: 'flex', alignItems: 'center', gap: 22, height: 100 }}>
         <Logo height={92} />
         <span className="h-[72px] w-px bg-stone-300" />
         <CompanyCentered />

@@ -8,7 +8,7 @@ import { BRAND } from '../brand'
 import { ClockIcon, GlobeIcon, PhoneIcon, PinIcon } from '../components/icons'
 import type { Variant } from '../components/MonthCalendar'
 import { At, Company, DesktopBackground, DesktopFooter, DesktopHeader, Logo, NAVY } from '../components/SheetParts'
-import { DESIGN, type Side } from '../lib/design'
+import { DESIGN, PAGE_PAD, type Side } from '../lib/design'
 import { productForMonth } from '../lib/products'
 
 /** Khung sản phẩm của tháng: ảnh máy ở trên, tên sản phẩm ở dưới (hình chữ nhật bo góc) */
@@ -72,6 +72,10 @@ function NotesPanel({ w, h, headerH, lineGap, fontSize }: { w: number; h: number
   )
 }
 
+/** Cột phải (ảnh sản phẩm / ghi chú): bắt đầu sau khung lịch + khe 28px, kết thúc cách mép phải đúng PAGE_PAD */
+const RIGHT_X = DESIGN.desktop.sides.front.calendar.x + DESIGN.desktop.sides.front.calendar.w + 28
+const RIGHT_W = DESIGN.desktop.w - PAGE_PAD - RIGHT_X
+
 function DesktopArtwork({ side, month }: { side: Side; month: number }) {
   const { w, h } = DESIGN.desktop
   return (
@@ -83,12 +87,12 @@ function DesktopArtwork({ side, month }: { side: Side; month: number }) {
 
       {/* Mặt trước: ảnh sản phẩm · Mặt sau: khung ghi chú (thẳng hàng với lưới lịch) */}
       {side === 'front' ? (
-        <At x={704} y={226.4}>
-          <ProductCard w={380} h={533} month={month} />
+        <At x={RIGHT_X} y={226.4}>
+          <ProductCard w={RIGHT_W} h={533} month={month} />
         </At>
       ) : (
-        <At x={704} y={226.4}>
-          <NotesPanel w={380} h={533} headerH={31} lineGap={40} fontSize={17} />
+        <At x={RIGHT_X} y={226.4}>
+          <NotesPanel w={RIGHT_W} h={533} headerH={31} lineGap={40} fontSize={17} />
         </At>
       )}
 

@@ -4,7 +4,7 @@
  * Dùng chung nền, header, trang trí Tết và footer với các trang tháng (SheetParts).
  */
 import type { ReactNode } from 'react'
-import { DESIGN } from '../lib/design'
+import { DESIGN, PAGE_PAD } from '../lib/design'
 import type { Variant } from './MonthCalendar'
 import { Artwork } from '../template/Artwork'
 import { At, DesktopBackground, DesktopFooter, DesktopHeader, NAVY } from './SheetParts'
@@ -198,7 +198,7 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
 
       {cover === 'front' ? (
         <>
-          <At x={32} y={314}>
+          <At x={PAGE_PAD} y={314}>
             {/* ảnh ngang 16:9 → khung chữ nhật đúng tỉ lệ để thấy trọn ảnh */}
             <div className="relative" style={{ width: 478, height: 273 }}>
               {/* khối cam lệch góc phía sau ảnh */}
@@ -227,7 +227,7 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
             </div>
           </At>
           {/* cột phải bắt đầu dưới cành mai */}
-          <At x={538} y={296} style={{ width: 546 }}>
+          <At x={538} y={296} style={{ width: DESIGN.desktop.w - PAGE_PAD - 538 }}>
             <div className="flex flex-col gap-[15px]">
               <h1 className="leading-none font-extrabold tracking-tight" style={{ fontSize: 44 }}>
                 <span style={{ color: NAVY }}>{t.front.titleLead} </span>
@@ -241,7 +241,7 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
         </>
       ) : (
         <>
-          <At x={32} y={206} style={{ width: 560 }}>
+          <At x={PAGE_PAD} y={206} style={{ width: 560 }}>
             <div className="flex flex-col gap-[13px]">
               <h1 className="leading-none font-extrabold tracking-tight text-brand-500" style={{ fontSize: 46 }}>
                 {t.back.title}
@@ -255,8 +255,8 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
               <Thanks fontSize={22} />
             </div>
           </At>
-          <At x={612} y={282}>
-            <Photo src={t.back.photo} w={472} h={424} />
+          <At x={616} y={282}>
+            <Photo src={t.back.photo} w={DESIGN.desktop.w - PAGE_PAD - 616} h={424} />
           </At>
         </>
       )}

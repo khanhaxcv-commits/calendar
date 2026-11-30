@@ -13,14 +13,17 @@ interface Box {
   h: number
 }
 
+/** Lề trái/phải của nội dung tờ lịch (px, bản ngang): mọi khối dùng chung để hai bên đối xứng */
+export const PAGE_PAD = 36
+
 export const DESIGN: Record<'desktop' | 'mobile', { w: number; h: number; sides: Record<Side, { calendar: Box }> }> = {
   /** Lịch ngang (máy tính, máy tính bảng) */
   desktop: {
     w: 1114,
     h: 849, // 21 × 16 cm (khổ in ngang)
     sides: {
-      front: { calendar: { x: 36, y: 162, w: 640, h: 597.4 } },
-      back: { calendar: { x: 36, y: 162, w: 640, h: 597.4 } },
+      front: { calendar: { x: PAGE_PAD, y: 162, w: 640, h: 597.4 } },
+      back: { calendar: { x: PAGE_PAD, y: 162, w: 640, h: 597.4 } },
     },
   },
   /** Lịch dọc (điện thoại) — không có mặt sau, dùng lại mặt trước */
