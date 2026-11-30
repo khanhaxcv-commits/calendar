@@ -12,9 +12,10 @@ const params = new URLSearchParams(location.search)
 const variant: Variant = params.get('v') === 'mobile' ? 'mobile' : 'desktop'
 const side: Side = params.get('side') === 'back' ? 'back' : 'front'
 const guide = params.has('guide')
+const month = Number(params.get('month')) || 1
 
 createRoot(document.getElementById('root')!).render(
   <div style={{ padding: 24, background: '#ddd', minHeight: '100vh' }}>
-    <Artwork variant={variant} side={side} guide={guide} />
+    <Artwork variant={variant} side={side} guide={guide} month={month} />
   </div>,
 )

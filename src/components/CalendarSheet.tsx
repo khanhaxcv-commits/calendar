@@ -37,7 +37,7 @@ export const CalendarSheet = memo(function CalendarSheet({
       ) : (
         <div className="relative overflow-hidden rounded-2xl bg-white" style={{ width: w, height: h }}>
           <div className="absolute inset-0">
-            <Artwork variant={variant} side={side} guide={false} />
+            <Artwork variant={variant} side={side} guide={false} month={info.month} />
           </div>
           <div className="absolute" style={{ left: c.x, top: c.y, width: c.w, height: c.h }}>
             <MonthCalendar month={info.month} year={info.year} variant={variant} side={side} />

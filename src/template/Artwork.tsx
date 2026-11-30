@@ -7,66 +7,35 @@
 import { BRAND } from '../brand'
 import { ClockIcon, GlobeIcon, PhoneIcon, PinIcon } from '../components/icons'
 import type { Variant } from '../components/MonthCalendar'
-import { At, Company, DesktopBackground, DesktopFooter, DesktopHeader, Logo } from '../components/SheetParts'
+import { At, Company, DesktopBackground, DesktopFooter, DesktopHeader, Logo, NAVY } from '../components/SheetParts'
 import { DESIGN, type Side } from '../lib/design'
+import { productForMonth } from '../lib/products'
 
-/** Khung ảnh sản phẩm: hình chữ nhật bo góc, nền phòng trưng bày sáng, máy đứng trên sàn bóng */
-function ProductPanel({ w, h }: { w: number; h: number }) {
-  const floor = 0.76
-  const machineH = h * 0.64
+/** Khung sản phẩm của tháng: ảnh máy ở trên, tên sản phẩm ở dưới (hình chữ nhật bo góc) */
+function ProductCard({ w, h, month }: { w: number; h: number; month: number }) {
+  const product = productForMonth(month)
+  const captionH = 140
   return (
-    <div className="relative" style={{ width: w, height: h }}>
+    <div
+      className="flex flex-col overflow-hidden rounded-xl border border-brand-400/70 bg-white"
+      style={{ width: w, height: h, boxShadow: '0 6px 18px rgba(234,88,12,0.10)' }}
+    >
+      <div className="relative min-h-0 flex-1" style={{ background: 'linear-gradient(180deg,#f3f6fa 0%,#eef2f6 100%)' }}>
+        <img
+          src={product.src}
+          alt={product.name}
+          draggable={false}
+          className="absolute inset-0 size-full object-contain p-5"
+          style={{ mixBlendMode: 'multiply' }}
+        />
+      </div>
       <div
-        className="absolute inset-0 overflow-hidden rounded-xl border border-brand-400/70"
-        style={{ boxShadow: '0 6px 18px rgba(234,88,12,0.10)' }}
+        className="flex shrink-0 items-center justify-center border-t-[3px] border-brand-500 bg-white px-5 text-center"
+        style={{ height: captionH }}
       >
-        <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg,#e9eff5 0%,#f6f8fb 45%,#eef2f6 100%)' }} />
-        {[0.18, 0.4, 0.62, 0.84].map((p) => (
-          <div
-            key={p}
-            className="absolute"
-            style={{
-              left: `${p * 100}%`,
-              top: '6%',
-              width: w * 0.15,
-              height: h * floor * 0.86,
-              transform: 'translateX(-50%)',
-              background: 'linear-gradient(180deg,rgba(255,255,255,0.95),rgba(255,255,255,0.55))',
-              filter: 'blur(6px)',
-            }}
-          />
-        ))}
-        <div
-          className="absolute inset-x-0 bottom-0"
-          style={{ top: `${floor * 100}%`, background: 'linear-gradient(180deg,#d9dfe6 0%,#eef1f4 60%,#e4e8ec 100%)' }}
-        />
-        <div className="absolute inset-x-0 h-px bg-white/80" style={{ top: `${floor * 100}%` }} />
-        <div
-          className="absolute left-1/2 -translate-x-1/2 rounded-[50%]"
-          style={{ top: `${floor * 100 + 1.5}%`, width: w * 0.72, height: h * 0.05, background: 'radial-gradient(ellipse,rgba(40,40,50,0.38) 0%,rgba(40,40,50,0) 70%)' }}
-        />
-        <img
-          src={BRAND.photo}
-          alt=""
-          draggable={false}
-          className="absolute left-1/2 object-contain object-top"
-          style={{
-            top: `${floor * 100}%`,
-            height: machineH,
-            width: w * 0.82,
-            transform: 'translateX(-50%) scaleY(-1)',
-            transformOrigin: 'top',
-            opacity: 0.14,
-            maskImage: 'linear-gradient(0deg,rgba(0,0,0,0) 55%,#000 100%)',
-          }}
-        />
-        <img
-          src={BRAND.photo}
-          alt=""
-          draggable={false}
-          className="absolute left-1/2 -translate-x-1/2 object-contain object-bottom"
-          style={{ bottom: `${(1 - floor) * 100 - 1.5}%`, height: machineH, width: w * 0.82, filter: 'drop-shadow(0 10px 14px rgba(30,30,40,0.18))' }}
-        />
+        <p className="leading-snug font-bold [text-wrap:balance]" style={{ color: NAVY, fontSize: 16 }}>
+          {product.name}
+        </p>
       </div>
     </div>
   )
@@ -103,7 +72,7 @@ function NotesPanel({ w, h, headerH, lineGap, fontSize }: { w: number; h: number
   )
 }
 
-function DesktopArtwork({ side }: { side: Side }) {
+function DesktopArtwork({ side, month }: { side: Side; month: number }) {
   const { w, h } = DESIGN.desktop
   return (
     <div className="relative overflow-hidden bg-white" style={{ width: w, height: h }}>
@@ -115,7 +84,7 @@ function DesktopArtwork({ side }: { side: Side }) {
       {/* Mặt trước: ảnh sản phẩm · Mặt sau: khung ghi chú (thẳng hàng với lưới lịch) */}
       {side === 'front' ? (
         <At x={704} y={226.4}>
-          <ProductPanel w={380} h={533} />
+          <ProductCard w={380} h={533} month={month} />
         </At>
       ) : (
         <At x={704} y={226.4}>
@@ -162,11 +131,11 @@ function MobileArtwork() {
 }
 
 /** Ảnh nền + (tuỳ chọn) khung đỏ đánh dấu vùng lịch để kiểm tra */
-export function Artwork({ variant, side, guide }: { variant: Variant; side: Side; guide: boolean }) {
+export function Artwork({ variant, side, guide, month = 1 }: { variant: Variant; side: Side; guide: boolean; month?: number }) {
   const c = DESIGN[variant].sides[side].calendar
   return (
     <div className="relative w-fit" data-artwork>
-      {variant === 'desktop' ? <DesktopArtwork side={side} /> : <MobileArtwork />}
+      {variant === 'desktop' ? <DesktopArtwork side={side} month={month} /> : <MobileArtwork />}
       {guide && (
         <div
           className="absolute flex items-center justify-center border-2 border-dashed border-red-500 bg-red-500/10 text-lg font-bold text-red-600"
