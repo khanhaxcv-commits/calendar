@@ -43,16 +43,16 @@ function At({ x, y, children, style }: { x: number; y: number; children: ReactNo
   )
 }
 
-/** Khung ảnh sản phẩm: nền phòng trưng bày sáng, máy đứng trên sàn bóng có phản chiếu */
+/** Khung ảnh sản phẩm: hình chữ nhật bo góc, nền phòng trưng bày sáng, máy đứng trên sàn bóng */
 function ProductPanel({ w, h }: { w: number; h: number }) {
-  const radius = `${w * 0.5}px 28px 28px ${w * 0.5}px / ${h * 0.5}px 28px 28px ${h * 0.5}px`
   const floor = 0.76
   const machineH = h * 0.64
   return (
     <div className="relative" style={{ width: w, height: h }}>
-      <div className="absolute -inset-[7px] border-[2px] border-brand-400/60" style={{ borderRadius: radius }} />
-      <div className="absolute -inset-[3px] bg-white" style={{ borderRadius: radius }} />
-      <div className="absolute inset-0 overflow-hidden" style={{ borderRadius: radius }}>
+      <div
+        className="absolute inset-0 overflow-hidden rounded-xl border border-brand-400/70"
+        style={{ boxShadow: '0 6px 18px rgba(234,88,12,0.10)' }}
+      >
         <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg,#e9eff5 0%,#f6f8fb 45%,#eef2f6 100%)' }} />
         {[0.18, 0.4, 0.62, 0.84].map((p) => (
           <div
@@ -134,24 +134,64 @@ function NotesPanel({ w, h, headerH, lineGap, fontSize }: { w: number; h: number
   )
 }
 
+function FooterDivider() {
+  return <span className="h-11 w-px shrink-0 bg-white/60" />
+}
+
+function DesktopFooter() {
+  const [hoursDays, hoursTime] = BRAND.hours.split(': ')
+  return (
+    <div
+      className="absolute inset-x-0 bottom-0 flex h-[80px] items-center justify-center gap-[13px] px-4 text-[13.5px] leading-[1.45] font-medium whitespace-nowrap text-white"
+      style={{ background: 'linear-gradient(90deg,#f76707 0%,#f97316 50%,#e8590c 100%)' }}
+    >
+      <div className="flex items-center gap-2">
+        <PinIcon className="size-6 shrink-0" />
+        <span className="text-[15px] font-bold">Địa chỉ:</span>
+      </div>
+      <FooterDivider />
+      <ul className="flex flex-col">
+        {BRAND.addresses.map((a) => (
+          <li key={a} className="flex items-center gap-2">
+            <span className="size-[5px] shrink-0 rounded-full bg-white" />
+            {a}
+          </li>
+        ))}
+      </ul>
+      <FooterDivider />
+      <div className="flex items-center gap-2 text-[14.5px] font-semibold">
+        <GlobeIcon className="size-6 shrink-0" />
+        {BRAND.website}
+      </div>
+      <FooterDivider />
+      <div className="flex flex-col">
+        <span className="flex items-center gap-2 font-semibold">
+          <PhoneIcon className="size-[17px] shrink-0" />
+          {BRAND.phones}
+        </span>
+        <span className="flex items-center gap-2">
+          <MailIcon className="size-[17px] shrink-0" />
+          {BRAND.email}
+        </span>
+      </div>
+      <FooterDivider />
+      <div className="flex items-center gap-2.5">
+        <ClockIcon className="size-6 shrink-0" />
+        <div className="flex flex-col">
+          <span>{hoursDays}:</span>
+          <span className="font-semibold">{hoursTime}</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function DesktopArtwork({ side }: { side: Side }) {
   const { w, h } = DESIGN.desktop
   return (
     <div className="relative overflow-hidden bg-white" style={{ width: w, height: h }}>
       {/* nền ấm nhẹ, hơi hồng cam ở góc phải trên */}
       <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 55% at 92% 8%,#ffe8cc 0%,rgba(255,232,204,0) 70%), radial-gradient(ellipse at 25% 45%,#fff 0%,#fffaf5 70%,#fff3e8 100%)' }} />
-
-      {/* Sóng chân trang (giữ như thiết kế cũ) */}
-      <svg className="absolute inset-0" viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden>
-        <defs>
-          <linearGradient id="dk-bot" x1="0" x2="1">
-            <stop offset="0" stopColor="#f97316" />
-            <stop offset="1" stopColor="#ea580c" />
-          </linearGradient>
-        </defs>
-        <path d={`M0 635 C220 685 430 605 640 631 C830 655 980 623 1114 545 V${h} H0Z`} fill="#fed7aa" opacity="0.7" />
-        <path d={`M0 660 C250 700 470 635 690 655 C860 671 1000 641 1114 590 V${h} H0Z`} fill="url(#dk-bot)" />
-      </svg>
 
       {/* Header: logo to · tên công ty + slogan · mai + đèn lồng */}
       <At x={32} y={34} style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
@@ -162,12 +202,12 @@ function DesktopArtwork({ side }: { side: Side }) {
 
       {/* Mặt trước: ảnh sản phẩm · Mặt sau: khung ghi chú (thẳng hàng với lưới lịch) */}
       {side === 'front' ? (
-        <At x={714} y={200}>
-          <ProductPanel w={370} h={408} />
+        <At x={704} y={220}>
+          <ProductPanel w={380} h={444} />
         </At>
       ) : (
         <At x={704} y={220}>
-          <NotesPanel w={380} h={394} headerH={31} lineGap={32} fontSize={17} />
+          <NotesPanel w={380} h={444} headerH={31} lineGap={34} fontSize={17} />
         </At>
       )}
 
@@ -181,38 +221,12 @@ function DesktopArtwork({ side }: { side: Side }) {
       <At x={968} y={118}>
         <Lantern size={26} />
       </At>
-      <At x={834} y={side === 'front' ? 150 : 122}>
+      <At x={834} y={122}>
         <TetSign size={44} />
       </At>
 
-      {/* Cành mai nhỏ ở chân trang */}
-      <At x={-30} y={594} style={{ transform: 'rotate(180deg)' }}>
-        <MaiBranch width={130} />
-      </At>
-      {/* Mặt sau không có cành góc phải dưới để hoa không đè lên bảng ghi chú */}
-      {side === 'front' && (
-        <At x={962} y={548} style={{ transform: 'scaleY(-1)' }}>
-          <MaiBranch width={170} />
-        </At>
-      )}
-
-      {/* Footer liên hệ (giữ như thiết kế cũ) */}
-      <div className="absolute inset-x-0 bottom-0 flex h-[100px] flex-col items-center justify-center gap-2.5 px-8 text-white">
-        <div className="flex items-center gap-8 text-[16.5px] font-semibold whitespace-nowrap">
-          <span className="flex items-center gap-2"><PhoneIcon className="size-6" />{BRAND.phones}</span>
-          <span className="flex items-center gap-2"><GlobeIcon className="size-6" />{BRAND.website}</span>
-          <span className="flex items-center gap-2"><MailIcon className="size-6" />{BRAND.email}</span>
-          <span className="flex items-center gap-2"><ClockIcon className="size-6" />{BRAND.hours}</span>
-        </div>
-        <div className="flex items-center gap-4 text-[15.5px] font-medium whitespace-nowrap">
-          <PinIcon className="size-5" />
-          <span>{BRAND.addresses[0]}</span>
-          <span className="opacity-70">|</span>
-          <span>{BRAND.addresses[1]}</span>
-          <span className="opacity-70">|</span>
-          <span>MST: <b>{BRAND.taxCode}</b></span>
-        </div>
-      </div>
+      {/* Footer: dải cam phẳng chia cột · Địa chỉ | website | điện thoại + email | giờ làm việc */}
+      <DesktopFooter />
     </div>
   )
 }

@@ -1,23 +1,26 @@
 import { animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { MAX_YEAR, MIN_YEAR, shiftMonth } from '../lib/calendar'
-import { DESIGN, type Side } from '../lib/design'
+import { DESIGN, PAGE_COUNT, pageInfo, pageLabel, type Side } from '../lib/design'
 import { CalendarSheet } from './CalendarSheet'
 import type { Variant } from './MonthCalendar'
 
-interface YM {
-  month: number
-  year: number
+/** Số trang trong cuốn lịch: 0 = bìa trước, 1–12 = tháng 1–12, 13 = bìa sau */
+type Page = number
+
+/** Trang kế tiếp theo hướng `delta`, null nếu đã ở bìa đầu / bìa cuối */
+function shiftPage(page: Page, delta: number): Page | null {
+  const next = page + delta
+  return next >= 0 && next < PAGE_COUNT ? next : null
 }
 
 /**
  * Một lần lật:
- * - dir = 1 (tháng sau): tờ hiện tại lật từ 0° → 180° lên trên, lộ ra tờ `target` bên dưới.
- * - dir = -1 (tháng trước): tờ `target` lật từ 180° → 0° úp xuống, che tờ hiện tại.
+ * - dir = 1 (trang sau): tờ hiện tại lật từ 0° → 180° lên trên, lộ ra tờ `target` bên dưới.
+ * - dir = -1 (trang trước): tờ `target` lật từ 180° → 0° úp xuống, che tờ hiện tại.
  */
 interface Flip {
   dir: 1 | -1
-  target: YM
+  target: Page
 }
 
 const FLIP_DURATION = 0.75
@@ -52,14 +55,8 @@ function useSheetLayout(ref: React.RefObject<HTMLDivElement | null>) {
 
 type Layout = ReturnType<typeof useSheetLayout> & { side: Side }
 
-function initialMonth(): YM {
-  const now = new Date()
-  const year = Math.min(MAX_YEAR, Math.max(MIN_YEAR, now.getFullYear()))
-  return { month: year === now.getFullYear() ? now.getMonth() + 1 : 1, year }
-}
-
-/** Tờ lịch đang lật: mặt trước là trang tháng, mặt sau là mặt giấy trắng. */
-function FlippingSheet({ page, angle, layout }: { page: YM; angle: MotionValue<number>; layout: Layout }) {
+/** Tờ lịch đang lật: mặt trước là trang đang xem, mặt sau là mặt giấy trắng. */
+function FlippingSheet({ page, angle, layout }: { page: Page; angle: MotionValue<number>; layout: Layout }) {
   const frontShade = useTransform(angle, [0, 90], [0, 0.45])
   const backShade = useTransform(angle, [90, 180], [0.35, 0])
   const opacity = useTransform(angle, [0, 130, 180], [1, 1, 0])
@@ -70,7 +67,7 @@ function FlippingSheet({ page, angle, layout }: { page: YM; angle: MotionValue<n
       style={{ rotateX: angle, transformOrigin: 'top center', transformStyle: 'preserve-3d', opacity }}
     >
       <div className="absolute inset-0 overflow-hidden rounded-2xl" style={{ backfaceVisibility: 'hidden' }}>
-        <CalendarSheet month={page.month} year={page.year} {...layout} />
+        <CalendarSheet page={page} {...layout} />
         <motion.div
           className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-t from-black to-black/30"
           style={{ opacity: frontShade }}
@@ -106,7 +103,7 @@ function Binding() {
 }
 
 /** Nút đổi mặt lịch, xếp dọc */
-function SideToggle({ side, onChange }: { side: Side; onChange: (s: Side) => void }) {
+function SideToggle({ side, onChange, disabled }: { side: Side; onChange: (s: Side) => void; disabled: boolean }) {
   const items: [Side, string, React.ReactNode][] = [
     [
       'front',
@@ -129,15 +126,17 @@ function SideToggle({ side, onChange }: { side: Side; onChange: (s: Side) => voi
     <div
       role="group"
       aria-label="Mặt lịch"
-      className="flex w-[92px] flex-col gap-1.5 rounded-2xl bg-white p-1.5 shadow-md"
+      title={disabled ? 'Trang bìa chỉ có mặt trước' : undefined}
+      className={`flex w-[92px] flex-col gap-1.5 rounded-2xl bg-white p-1.5 shadow-md transition ${disabled ? 'opacity-45' : ''}`}
     >
       {items.map(([value, label, icon]) => (
         <button
           key={value}
           type="button"
           aria-pressed={side === value}
+          disabled={disabled}
           onClick={() => onChange(value)}
-          className={`flex flex-col items-center gap-1.5 rounded-xl px-1 py-3.5 text-[13px] leading-tight font-semibold transition active:scale-95 ${
+          className={`flex flex-col items-center gap-1.5 rounded-xl px-1 py-3.5 text-[13px] leading-tight font-semibold transition active:scale-95 disabled:cursor-not-allowed disabled:active:scale-100 ${
             side === value
               ? 'bg-gradient-to-b from-brand-400 to-brand-600 text-white shadow'
               : 'text-brand-600 hover:bg-brand-50'
@@ -152,7 +151,8 @@ function SideToggle({ side, onChange }: { side: Side; onChange: (s: Side) => voi
 }
 
 export function FlipCalendar() {
-  const [current, setCurrent] = useState<YM>(initialMonth)
+  // Mở đầu ở bìa trước
+  const [current, setCurrent] = useState<Page>(0)
   const [flip, setFlip] = useState<Flip | null>(null)
   const angle = useMotionValue(0)
   const flipping = useRef(false)
@@ -169,8 +169,8 @@ export function FlipCalendar() {
 
   /** Bắt đầu một lần lật (đặt góc khởi đầu), trả về false nếu không lật được. */
   const beginFlip = useCallback(
-    (target: YM | null, dir: 1 | -1): boolean => {
-      if (!target || flipping.current) return false
+    (target: Page | null, dir: 1 | -1): boolean => {
+      if (target === null || flipping.current) return false
       flipping.current = true
       angle.set(dir === 1 ? 0 : 180)
       setFlip({ dir, target })
@@ -210,31 +210,19 @@ export function FlipCalendar() {
   )
 
   const goTo = useCallback(
-    (target: YM | null, dir: 1 | -1) => {
-      if (!beginFlip(target, dir)) return
-      settle({ dir, target: target! }, true)
+    (target: Page | null, dir: 1 | -1) => {
+      if (target === null || !beginFlip(target, dir)) return
+      settle({ dir, target }, true)
     },
     [beginFlip, settle],
   )
 
-  const next = useCallback(
-    () => goTo(shiftMonth(current.month, current.year, 1), 1),
-    [current, goTo],
-  )
-  const prev = useCallback(
-    () => goTo(shiftMonth(current.month, current.year, -1), -1),
-    [current, goTo],
-  )
-
-  const jumpYear = (year: number) => {
-    if (year === current.year) return
-    goTo({ month: current.month, year }, year > current.year ? 1 : -1)
-  }
+  const next = useCallback(() => goTo(shiftPage(current, 1), 1), [current, goTo])
+  const prev = useCallback(() => goTo(shiftPage(current, -1), -1), [current, goTo])
 
   // Phím tắt
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLSelectElement) return
       if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) {
         e.preventDefault()
         next()
@@ -247,7 +235,7 @@ export function FlipCalendar() {
     return () => window.removeEventListener('keydown', onKey)
   }, [next, prev])
 
-  // Kéo/vuốt: kéo lên = tháng sau, kéo xuống = tháng trước
+  // Kéo/vuốt: kéo lên = trang sau, kéo xuống = trang trước
   const drag = useRef<{
     startY: number
     lastY: number
@@ -274,12 +262,12 @@ export function FlipCalendar() {
     if (!d.flip) {
       if (Math.abs(dy) < 8) return
       const dir: 1 | -1 = dy < 0 ? 1 : -1
-      const target = shiftMonth(current.month, current.year, dir)
-      if (!beginFlip(target, dir)) {
+      const target = shiftPage(current, dir)
+      if (target === null || !beginFlip(target, dir)) {
         drag.current = null
         return
       }
-      d.flip = { dir, target: target! }
+      d.flip = { dir, target }
     }
 
     const h = stageRef.current?.offsetHeight ?? 600
@@ -301,8 +289,8 @@ export function FlipCalendar() {
   }
 
   // Trang nằm dưới và tờ đang lật
-  let basePage: YM = current
-  let sheetPage: YM | null = null
+  let basePage: Page = current
+  let sheetPage: Page | null = null
   if (flip?.dir === 1) {
     basePage = flip.target
     sheetPage = current
@@ -312,9 +300,9 @@ export function FlipCalendar() {
   }
 
   const shown = flip?.target ?? current
-  const canPrev = !!shiftMonth(current.month, current.year, -1)
-  const canNext = !!shiftMonth(current.month, current.year, 1)
-  const years = Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => MIN_YEAR + i)
+  const canPrev = shiftPage(current, -1) !== null
+  const canNext = shiftPage(current, 1) !== null
+  const onCover = pageInfo(shown).kind === 'cover'
 
   return (
     <div className="flex w-full flex-col items-center gap-5 sm:gap-7">
@@ -343,7 +331,7 @@ export function FlipCalendar() {
           onPointerCancel={onPointerUp}
         >
           <div className="absolute inset-0 overflow-hidden rounded-2xl">
-            <CalendarSheet month={basePage.month} year={basePage.year} {...layout} />
+            <CalendarSheet page={basePage} {...layout} />
             {flip && (
               <motion.div
                 className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-b from-black/80 to-transparent"
@@ -358,7 +346,7 @@ export function FlipCalendar() {
 
         {/* Đổi mặt lịch: cột dọc sát cạnh trái tờ lịch (chỉ bản máy tính) */}
         <div className="absolute top-1/2 right-full mr-5 -translate-y-1/2 max-sm:hidden">
-          <SideToggle side={side} onChange={switchSide} />
+          <SideToggle side={side} onChange={switchSide} disabled={onCover} />
         </div>
       </div>
 
@@ -368,42 +356,35 @@ export function FlipCalendar() {
           type="button"
           onClick={prev}
           disabled={!canPrev}
-          aria-label="Tháng trước"
+          aria-label="Trang trước"
           className="flex h-11 items-center gap-1 rounded-full bg-white px-4 text-sm font-semibold text-brand-600 shadow-md transition hover:bg-brand-50 active:scale-95 disabled:opacity-40 disabled:hover:bg-white"
         >
           <span aria-hidden>◀</span>
-          <span className="hidden sm:inline">Tháng trước</span>
+          <span className="hidden sm:inline">Trang trước</span>
         </button>
 
-        <label className="flex h-11 items-center gap-2 rounded-full bg-gradient-to-b from-brand-400 to-brand-600 px-4 text-sm font-semibold text-white shadow-md">
-          <span className="hidden sm:inline">Năm</span>
-          <select
-            value={shown.year}
-            onChange={(e) => jumpYear(Number(e.target.value))}
-            className="cursor-pointer bg-transparent font-bold outline-none [&>option]:text-stone-900"
-          >
-            {years.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
-        </label>
+        {/* Trang đang xem (chỉ năm 2027, không chọn năm) */}
+        <div
+          aria-live="polite"
+          className="flex h-11 min-w-[9.5rem] items-center justify-center rounded-full bg-gradient-to-b from-brand-400 to-brand-600 px-5 text-sm font-bold whitespace-nowrap text-white shadow-md"
+        >
+          {pageLabel(shown)}
+        </div>
 
         <button
           type="button"
           onClick={next}
           disabled={!canNext}
-          aria-label="Tháng sau"
+          aria-label="Trang sau"
           className="flex h-11 items-center gap-1 rounded-full bg-white px-4 text-sm font-semibold text-brand-600 shadow-md transition hover:bg-brand-50 active:scale-95 disabled:opacity-40 disabled:hover:bg-white"
         >
-          <span className="hidden sm:inline">Tháng sau</span>
+          <span className="hidden sm:inline">Trang sau</span>
           <span aria-hidden>▶</span>
         </button>
       </div>
 
       <p className="text-center text-xs text-stone-500">
-        Kéo hoặc vuốt tờ lịch lên để sang tháng sau, xuống để về tháng trước<span className="hidden sm:inline"> · Phím ← →</span>
+        Kéo hoặc vuốt tờ lịch lên để sang trang sau, xuống để về trang trước<span className="hidden sm:inline"> · Phím ← →</span>
       </p>
     </div>
   )
