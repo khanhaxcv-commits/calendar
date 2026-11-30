@@ -4,6 +4,7 @@ import { DESIGN, PAGE_COUNT, pageLabel, type Side } from '../lib/design'
 import { CalendarSheet } from './CalendarSheet'
 import type { Variant } from './MonthCalendar'
 import { Fa } from './icons'
+import { PrintSheet } from './PrintSheet'
 
 /** Số trang trong cuốn lịch: 0 = bìa trước, 1 = giới thiệu, 2–13 = tháng 1–12, 14 = bìa sau */
 type Page = number
@@ -153,6 +154,8 @@ export function FlipCalendar() {
 
   const sheetLayout = useSheetLayout(stageRef)
   const [side, setSide] = useState<Side>('front')
+  /** Số lần bấm "Xuất PDF" (mỗi lần tăng thì dựng lại khung in và mở hộp thoại in) */
+  const [pdfJob, setPdfJob] = useState(0)
   // Điện thoại chỉ có mặt trước
   const layout = { ...sheetLayout, side: sheetLayout.variant === 'desktop' ? side : ('front' as Side) }
   /** Độ hiện của tờ lịch khi đổi mặt (mờ dần → đổi mặt → hiện lại) */
@@ -399,6 +402,18 @@ export function FlipCalendar() {
           <Fa name="angles-right" />
         </button>
       </div>
+
+      <button
+        type="button"
+        onClick={() => setPdfJob((n) => n + 1)}
+        disabled={flip !== null}
+        aria-label="Xuất trang đang xem ra file PDF"
+        className="-mt-1 flex h-10 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-brand-600 shadow-md transition hover:bg-brand-50 active:scale-95 disabled:opacity-40"
+      >
+        <Fa name="file-pdf" />
+        Xuất PDF trang này
+      </button>
+      {pdfJob > 0 && <PrintSheet key={pdfJob} page={current} side={layout.side} />}
 
       <p className="text-center text-xs text-stone-500">
         Kéo hoặc vuốt tờ lịch lên để sang trang sau, xuống để về trang trước<span className="hidden sm:inline"> · Phím ← →</span>

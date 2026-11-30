@@ -2,46 +2,23 @@
  * Các phần dùng chung của tờ lịch bản ngang: nền, header (logo · tên công ty + slogan · năm), footer.
  * Dùng cho ảnh nền trang tháng (template/Artwork.tsx) và trang bìa (components/Cover.tsx).
  */
-import type { CSSProperties, ReactNode } from "react";
-import { DESIGN, PAGE_PAD } from "../lib/design";
-import { BRAND } from "../brand";
-import {
-  ClockIcon,
-  GlobeIcon,
-  MailIcon,
-  PhoneIcon,
-  PinIcon,
-  TaxIcon,
-} from "./icons";
-import { asset } from "../lib/asset";
+import type { CSSProperties, ReactNode } from 'react'
+import { DESIGN, PAGE_PAD } from '../lib/design'
+import { BRAND } from '../brand'
+import { ClockIcon, GlobeIcon, MailIcon, PhoneIcon, PinIcon, TaxIcon } from './icons'
+import { asset } from '../lib/asset'
 
-export const NAVY = "#1c2d6b";
+export const NAVY = '#1c2d6b'
 
 /** Chỉ cố định chiều cao, chiều rộng tự theo tỉ lệ ảnh để logo không bị méo */
 export function Logo({ height }: { height: number }) {
-  return (
-    <img
-      src={BRAND.logo}
-      alt={BRAND.logoAlt}
-      draggable={false}
-      style={{ height, width: "auto" }}
-    />
-  );
+  return <img src={BRAND.logo} alt={BRAND.logoAlt} draggable={false} style={{ height, width: 'auto' }} />
 }
 
-export function Company({
-  fontSize,
-  sloganSize,
-}: {
-  fontSize: number;
-  sloganSize: number;
-}) {
+export function Company({ fontSize, sloganSize }: { fontSize: number; sloganSize: number }) {
   return (
     <div className="flex flex-col whitespace-nowrap">
-      <div
-        className="leading-none font-extrabold tracking-[0.01em]"
-        style={{ color: NAVY, fontSize }}
-      >
+      <div className="leading-none font-extrabold tracking-[0.01em]" style={{ color: NAVY, fontSize }}>
         {BRAND.companyName}
       </div>
       <div
@@ -52,25 +29,15 @@ export function Company({
         {BRAND.slogan}
       </div>
     </div>
-  );
+  )
 }
 
-export function At({
-  x,
-  y,
-  children,
-  style,
-}: {
-  x: number;
-  y: number;
-  children: ReactNode;
-  style?: CSSProperties;
-}) {
+export function At({ x, y, children, style }: { x: number; y: number; children: ReactNode; style?: CSSProperties }) {
   return (
     <div className="absolute" style={{ left: x, top: y, ...style }}>
       {children}
     </div>
-  );
+  )
 }
 
 /** Nền ấm nhẹ, hơi hồng cam ở góc phải trên */
@@ -78,22 +45,16 @@ export function DesktopBackground() {
   return (
     <div
       className="absolute inset-0"
-      style={{
-        background:
-          "radial-gradient(ellipse 60% 55% at 92% 8%,#ffe8cc 0%,rgba(255,232,204,0) 70%), radial-gradient(ellipse at 25% 45%,#fff 0%,#fffaf5 70%,#fff3e8 100%)",
-      }}
+      style={{ background: 'radial-gradient(ellipse 60% 55% at 92% 8%,#ffe8cc 0%,rgba(255,232,204,0) 70%), radial-gradient(ellipse at 25% 45%,#fff 0%,#fffaf5 70%,#fff3e8 100%)' }}
     />
-  );
+  )
 }
 
 /** Tên công ty + slogan trong khung viền vuông, canh giữa */
 function CompanyCentered() {
   return (
     <div className="flex flex-col items-center whitespace-nowrap">
-      <div
-        className="leading-none font-extrabold tracking-[0.01em] text-brand-600"
-        style={{ fontSize: 25 }}
-      >
+      <div className="leading-none font-extrabold tracking-[0.01em] text-brand-600" style={{ fontSize: 25 }}>
         {BRAND.companyName}
       </div>
       <div
@@ -103,7 +64,7 @@ function CompanyCentered() {
         {BRAND.slogan}
       </div>
     </div>
-  );
+  )
 }
 
 /** Header 3 cụm cùng chiều cao: logo | tên công ty + slogan | năm 2027 */
@@ -116,9 +77,9 @@ export function DesktopHeader() {
       style={{
         width: DESIGN.desktop.w - PAGE_PAD * 2,
         height: 100,
-        display: "grid",
-        gridTemplateColumns: "1fr auto 1fr",
-        alignItems: "center",
+        display: 'grid',
+        gridTemplateColumns: '1fr auto 1fr',
+        alignItems: 'center',
       }}
     >
       <div className="flex justify-start">
@@ -128,57 +89,38 @@ export function DesktopHeader() {
       <div className="relative flex justify-end">
         {/* Cành mai + đèn lồng: bám góc phải trên của trang, nằm sau chữ 2027 */}
         <img
-          src={asset(
-            "/brand/Yellow%20Apricot%20Blossoms%20with%20Red%20Lanterns.png",
-          )}
+          src={asset('/brand/Yellow%20Apricot%20Blossoms%20with%20Red%20Lanterns.png')}
           alt=""
           draggable={false}
           className="pointer-events-none absolute select-none"
-          style={{
-            height: "auto",
-            width: "335px",
-            right: "-42px",
-            top: "-30px",
-            maxWidth: "none",
-          }}
+          style={{ height: 'auto', width: 214, right: -49, top: 42, maxWidth: 'none' }}
         />
         <img
-          src={asset("/covers/bold-orange-2027-with-swooshes.png")}
+          src={asset('/covers/bold-orange-2027-with-swooshes.png')}
           alt="2027"
           draggable={false}
           className="relative"
-          style={{ height: 90, width: "auto" }}
+          style={{ height: 90, width: 'auto' }}
         />
       </div>
     </At>
-  );
+  )
 }
 
 function FooterDivider() {
-  return <span className="h-11 w-px shrink-0 bg-white/60" />;
+  return <span className="h-11 w-px shrink-0 bg-white/60" />
 }
 
 export function DesktopFooter() {
-  const [hoursDays, hoursTime] = BRAND.hours.split(": ");
+  const [hoursDays, hoursTime] = BRAND.hours.split(': ')
   return (
     <div
       className="absolute inset-x-0 bottom-0 flex h-[80px] items-center justify-center gap-[13px] px-4 text-[13.5px] leading-[1.4] font-medium whitespace-nowrap text-white"
-      style={{
-        background:
-          "linear-gradient(90deg,#f76707 0%,#f97316 50%,#e8590c 100%)",
-      }}
+      style={{ background: 'linear-gradient(90deg,#f76707 0%,#f97316 50%,#e8590c 100%)' }}
     >
       {/* Mã QR: nền trắng + viền trắng để máy quét đọc được trên nền cam */}
-      <div
-        className="shrink-0 rounded-lg bg-white p-1"
-        style={{ width: 68, height: 68 }}
-      >
-        <img
-          src={asset("/brand/qr-code-1.png")}
-          alt="Mã QR CopiersVN"
-          draggable={false}
-          className="block size-full select-none"
-        />
+      <div className="shrink-0 rounded-lg bg-white p-1" style={{ width: 68, height: 68 }}>
+        <img src={asset('/brand/qr-code-1.png')} alt="Mã QR CopiersVN" draggable={false} className="block size-full select-none" />
       </div>
       <FooterDivider />
       <ul className="flex flex-col gap-[7px]">
@@ -222,5 +164,5 @@ export function DesktopFooter() {
         </div>
       </div>
     </div>
-  );
+  )
 }

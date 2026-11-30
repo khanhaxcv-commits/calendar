@@ -34,3 +34,15 @@ body {
     aspect-ratio: var(--ratio-desktop);
   }
 }
+
+/* Xuất PDF: khung in ẩn trên màn hình; khi in chỉ hiện đúng một tờ lịch khổ 21 × 16 cm */
+#print-root { display: none; }
+@media print {
+  @page { size: 21cm 16cm; margin: 0; }
+  html, body { height: auto !important; overflow: hidden; background: #fff !important; }
+  #root { display: none !important; }
+  #print-root { display: block; position: relative; width: 21cm; height: 15.9cm; overflow: hidden; }
+  #print-root, #print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* bỏ bo góc của tờ lịch để giấy in kín, không hở góc */
+  #print-root > div > div { border-radius: 0 !important; }
+}
