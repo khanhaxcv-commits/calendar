@@ -1,6 +1,6 @@
 import { animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { DESIGN, PAGE_COUNT, pageInfo, pageLabel, type Side } from '../lib/design'
+import { DESIGN, PAGE_COUNT, pageLabel, type Side } from '../lib/design'
 import { CalendarSheet } from './CalendarSheet'
 import type { Variant } from './MonthCalendar'
 
@@ -103,7 +103,7 @@ function Binding() {
 }
 
 /** Nút đổi mặt lịch, xếp dọc */
-function SideToggle({ side, onChange, disabled }: { side: Side; onChange: (s: Side) => void; disabled: boolean }) {
+function SideToggle({ side, onChange }: { side: Side; onChange: (s: Side) => void }) {
   const items: [Side, string, React.ReactNode][] = [
     [
       'front',
@@ -126,17 +126,15 @@ function SideToggle({ side, onChange, disabled }: { side: Side; onChange: (s: Si
     <div
       role="group"
       aria-label="Mặt lịch"
-      title={disabled ? 'Trang bìa chỉ có mặt trước' : undefined}
-      className={`flex w-[92px] flex-col gap-1.5 rounded-2xl bg-white p-1.5 shadow-md transition ${disabled ? 'opacity-45' : ''}`}
+      className="flex w-[92px] flex-col gap-1.5 rounded-2xl bg-white p-1.5 shadow-md"
     >
       {items.map(([value, label, icon]) => (
         <button
           key={value}
           type="button"
           aria-pressed={side === value}
-          disabled={disabled}
           onClick={() => onChange(value)}
-          className={`flex flex-col items-center gap-1.5 rounded-xl px-1 py-3.5 text-[13px] leading-tight font-semibold transition active:scale-95 disabled:cursor-not-allowed disabled:active:scale-100 ${
+          className={`flex flex-col items-center gap-1.5 rounded-xl px-1 py-3.5 text-[13px] leading-tight font-semibold transition active:scale-95 ${
             side === value
               ? 'bg-gradient-to-b from-brand-400 to-brand-600 text-white shadow'
               : 'text-brand-600 hover:bg-brand-50'
@@ -302,7 +300,6 @@ export function FlipCalendar() {
   const shown = flip?.target ?? current
   const canPrev = shiftPage(current, -1) !== null
   const canNext = shiftPage(current, 1) !== null
-  const onCover = pageInfo(shown).kind === 'cover'
 
   return (
     <div className="flex w-full flex-col items-center gap-5 sm:gap-7">
@@ -339,14 +336,14 @@ export function FlipCalendar() {
               />
             )}
           </div>
-          {sheetPage && <FlippingSheet page={sheetPage} angle={angle} layout={layout} />}
+          {sheetPage !== null && <FlippingSheet page={sheetPage} angle={angle} layout={layout} />}
         </motion.div>
 
         <Binding />
 
         {/* Đổi mặt lịch: cột dọc sát cạnh trái tờ lịch (chỉ bản máy tính) */}
         <div className="absolute top-1/2 right-full mr-5 -translate-y-1/2 max-sm:hidden">
-          <SideToggle side={side} onChange={switchSide} disabled={onCover} />
+          <SideToggle side={side} onChange={switchSide} />
         </div>
       </div>
 

@@ -1,47 +1,14 @@
 /**
- * Ảnh nền tĩnh của tờ lịch (header, ảnh sản phẩm, footer, trang trí Tết) — CHỈ dùng để xuất ra file PNG
- * trong public/templates/. Chạy `npm run dev` rồi mở /design/template.html?v=desktop (hoặc v=mobile; thêm &side=back
- * cho mặt sau, &guide=1 để thấy vùng lịch). Vùng lịch để trống, toạ độ khớp với lib/design.ts.
+ * Phần trang trí của trang tháng (header, ảnh sản phẩm / khung ghi chú, footer, trang trí Tết), dựng bằng HTML/CSS.
+ * Lịch tháng được CalendarSheet đặt chồng lên vùng lịch (lib/design.ts).
+ * Xem riêng phần trang trí: chạy `npm run dev` rồi mở /design/template.html?v=desktop (hoặc v=mobile; &side=back
+ * cho mặt sau, &guide=1 để thấy vùng lịch).
  */
-import type { CSSProperties, ReactNode } from 'react'
 import { BRAND } from '../brand'
-import { ClockIcon, GlobeIcon, MailIcon, PhoneIcon, PinIcon } from '../components/icons'
-import { MaiBranch } from '../components/MaiBranch'
+import { ClockIcon, GlobeIcon, PhoneIcon, PinIcon } from '../components/icons'
 import type { Variant } from '../components/MonthCalendar'
+import { At, Company, DesktopBackground, DesktopFooter, DesktopHeader, Logo } from '../components/SheetParts'
 import { DESIGN, type Side } from '../lib/design'
-import { Lantern, TetSign } from './Decor'
-
-const NAVY = '#1c2d6b'
-const LOGO_RATIO = 2029 / 1021
-
-function Logo({ height }: { height: number }) {
-  return <img src={BRAND.logo} alt="" style={{ height, width: height * LOGO_RATIO }} />
-}
-
-function Company({ fontSize, sloganSize }: { fontSize: number; sloganSize: number }) {
-  return (
-    <div className="flex flex-col whitespace-nowrap">
-      <div className="leading-none font-extrabold tracking-[0.01em]" style={{ color: NAVY, fontSize }}>
-        {BRAND.companyName}
-      </div>
-      <div
-        className="flex items-center gap-[0.5em] leading-none font-semibold text-brand-600"
-        style={{ fontSize: sloganSize, marginTop: fontSize * 0.5 }}
-      >
-        <span className="h-[2px] w-[1.6em] rounded-full bg-gradient-to-r from-brand-400 to-brand-600" />
-        {BRAND.slogan}
-      </div>
-    </div>
-  )
-}
-
-function At({ x, y, children, style }: { x: number; y: number; children: ReactNode; style?: CSSProperties }) {
-  return (
-    <div className="absolute" style={{ left: x, top: y, ...style }}>
-      {children}
-    </div>
-  )
-}
 
 /** Khung ảnh sản phẩm: hình chữ nhật bo góc, nền phòng trưng bày sáng, máy đứng trên sàn bóng */
 function ProductPanel({ w, h }: { w: number; h: number }) {
@@ -81,6 +48,7 @@ function ProductPanel({ w, h }: { w: number; h: number }) {
         <img
           src={BRAND.photo}
           alt=""
+          draggable={false}
           className="absolute left-1/2 object-contain object-top"
           style={{
             top: `${floor * 100}%`,
@@ -95,6 +63,7 @@ function ProductPanel({ w, h }: { w: number; h: number }) {
         <img
           src={BRAND.photo}
           alt=""
+          draggable={false}
           className="absolute left-1/2 -translate-x-1/2 object-contain object-bottom"
           style={{ bottom: `${(1 - floor) * 100 - 1.5}%`, height: machineH, width: w * 0.82, filter: 'drop-shadow(0 10px 14px rgba(30,30,40,0.18))' }}
         />
@@ -134,71 +103,14 @@ function NotesPanel({ w, h, headerH, lineGap, fontSize }: { w: number; h: number
   )
 }
 
-function FooterDivider() {
-  return <span className="h-11 w-px shrink-0 bg-white/60" />
-}
-
-function DesktopFooter() {
-  const [hoursDays, hoursTime] = BRAND.hours.split(': ')
-  return (
-    <div
-      className="absolute inset-x-0 bottom-0 flex h-[80px] items-center justify-center gap-[13px] px-4 text-[13.5px] leading-[1.45] font-medium whitespace-nowrap text-white"
-      style={{ background: 'linear-gradient(90deg,#f76707 0%,#f97316 50%,#e8590c 100%)' }}
-    >
-      <div className="flex items-center gap-2">
-        <PinIcon className="size-6 shrink-0" />
-        <span className="text-[15px] font-bold">Địa chỉ:</span>
-      </div>
-      <FooterDivider />
-      <ul className="flex flex-col">
-        {BRAND.addresses.map((a) => (
-          <li key={a} className="flex items-center gap-2">
-            <span className="size-[5px] shrink-0 rounded-full bg-white" />
-            {a}
-          </li>
-        ))}
-      </ul>
-      <FooterDivider />
-      <div className="flex items-center gap-2 text-[14.5px] font-semibold">
-        <GlobeIcon className="size-6 shrink-0" />
-        {BRAND.website}
-      </div>
-      <FooterDivider />
-      <div className="flex flex-col">
-        <span className="flex items-center gap-2 font-semibold">
-          <PhoneIcon className="size-[17px] shrink-0" />
-          {BRAND.phones}
-        </span>
-        <span className="flex items-center gap-2">
-          <MailIcon className="size-[17px] shrink-0" />
-          {BRAND.email}
-        </span>
-      </div>
-      <FooterDivider />
-      <div className="flex items-center gap-2.5">
-        <ClockIcon className="size-6 shrink-0" />
-        <div className="flex flex-col">
-          <span>{hoursDays}:</span>
-          <span className="font-semibold">{hoursTime}</span>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 function DesktopArtwork({ side }: { side: Side }) {
   const { w, h } = DESIGN.desktop
   return (
     <div className="relative overflow-hidden bg-white" style={{ width: w, height: h }}>
-      {/* nền ấm nhẹ, hơi hồng cam ở góc phải trên */}
-      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 60% 55% at 92% 8%,#ffe8cc 0%,rgba(255,232,204,0) 70%), radial-gradient(ellipse at 25% 45%,#fff 0%,#fffaf5 70%,#fff3e8 100%)' }} />
+      <DesktopBackground />
 
-      {/* Header: logo to · tên công ty + slogan · mai + đèn lồng */}
-      <At x={32} y={34} style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-        <Logo height={112} />
-        <span className="h-16 w-px bg-stone-300" />
-        <Company fontSize={23} sloganSize={16} />
-      </At>
+      {/* Header: logo · tên công ty + slogan */}
+      <DesktopHeader />
 
       {/* Mặt trước: ảnh sản phẩm · Mặt sau: khung ghi chú (thẳng hàng với lưới lịch) */}
       {side === 'front' ? (
@@ -211,19 +123,6 @@ function DesktopArtwork({ side }: { side: Side }) {
         </At>
       )}
 
-      {/* Cành mai, biển Tết, đèn lồng */}
-      <At x={742} y={22}>
-        <MaiBranch width={372} />
-      </At>
-      <At x={1048} y={26}>
-        <Lantern size={36} />
-      </At>
-      <At x={968} y={118}>
-        <Lantern size={26} />
-      </At>
-      <At x={834} y={122}>
-        <TetSign size={44} />
-      </At>
 
       {/* Footer: dải cam phẳng chia cột · Địa chỉ | website | điện thoại + email | giờ làm việc */}
       <DesktopFooter />
@@ -244,12 +143,6 @@ function MobileArtwork() {
 
       <At x={8} y={24}>
         <Logo height={86} />
-      </At>
-      <At x={214} y={14}>
-        <MaiBranch width={186} />
-      </At>
-      <At x={368} y={20}>
-        <Lantern size={22} />
       </At>
       <At x={16} y={118}>
         <Company fontSize={14} sloganSize={11} />

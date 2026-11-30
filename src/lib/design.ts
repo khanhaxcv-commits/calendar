@@ -1,14 +1,9 @@
 /**
- * Mỗi bố cục (ngang / dọc) có 2 mặt; mỗi mặt = 1 ảnh nền tĩnh + 1 vùng trống để code vẽ lịch.
+ * Kích thước khung thiết kế (px) của tờ lịch và vị trí vùng lịch tháng.
+ * Toàn bộ tờ lịch dựng bằng HTML/CSS ở kích thước này rồi scale cho vừa màn hình.
  *  - Mặt trước: header, lịch, ảnh sản phẩm, footer
- *  - Mặt sau: giống mặt trước nhưng ảnh sản phẩm thay bằng khung "Ghi chú"
- *
- * Toạ độ vùng lịch ghi theo PIXEL CỦA ẢNH NỀN (đo thẳng trong Photoshop/Figma/Canva).
- * Ảnh nền làm ở độ phân giải gấp PX lần khung hiển thị cho nét, nên khung hiển thị = kích thước ảnh / PX.
- * Hai mặt của cùng một bố cục phải cùng kích thước ảnh.
+ *  - Mặt sau: giống mặt trước nhưng ảnh sản phẩm thay bằng khung "Ghi chú", ô ngày có dòng kẻ
  */
-const PX = 3
-
 export type Side = 'front' | 'back'
 
 interface Box {
@@ -18,60 +13,34 @@ interface Box {
   h: number
 }
 
-interface SideConfig {
-  background: string
-  calendar: Box
-}
-
-const scaleBox = (b: Box): Box => ({ x: b.x / PX, y: b.y / PX, w: b.w / PX, h: b.h / PX })
-
-function layout(image: { w: number; h: number }, sides: Record<Side, SideConfig>) {
-  return {
-    /** Kích thước khung hiển thị (px) */
-    w: image.w / PX,
-    h: image.h / PX,
+export const DESIGN: Record<'desktop' | 'mobile', { w: number; h: number; sides: Record<Side, { calendar: Box }> }> = {
+  /** Lịch ngang (máy tính, máy tính bảng) */
+  desktop: {
+    w: 1114,
+    h: 760,
     sides: {
-      front: { background: sides.front.background, calendar: scaleBox(sides.front.calendar) },
-      back: { background: sides.back.background, calendar: scaleBox(sides.back.calendar) },
+      front: { calendar: { x: 36, y: 162, w: 640, h: 502 } },
+      back: { calendar: { x: 36, y: 162, w: 640, h: 502 } },
     },
-  }
-}
-
-export const DESIGN = {
-  /** Lịch ngang (máy tính, máy tính bảng): ảnh 3342×2280 */
-  desktop: layout(
-    { w: 3342, h: 2280 },
-    {
-      front: { background: '/templates/lich-ngang.png', calendar: { x: 108, y: 486, w: 1920, h: 1506 } },
-      back: { background: '/templates/lich-ngang-sau.png', calendar: { x: 108, y: 486, w: 1920, h: 1506 } },
+  },
+  /** Lịch dọc (điện thoại) — không có mặt sau, dùng lại mặt trước */
+  mobile: {
+    w: 400,
+    h: 800,
+    sides: {
+      front: { calendar: { x: 12, y: 162, w: 376, h: 452 } },
+      back: { calendar: { x: 12, y: 162, w: 376, h: 452 } },
     },
-  ),
-  /** Lịch dọc (điện thoại): ảnh 1200×2400 */
-  mobile: layout(
-    { w: 1200, h: 2400 },
-    {
-      front: { background: '/templates/lich-doc.png', calendar: { x: 36, y: 486, w: 1128, h: 1356 } },
-      // Điện thoại không có mặt sau: dùng lại mặt trước
-      back: { background: '/templates/lich-doc.png', calendar: { x: 36, y: 486, w: 1128, h: 1356 } },
-    },
-  ),
+  },
 }
 
 /** Năm của cuốn lịch */
 export const CALENDAR_YEAR = 2027
 
-/** Ảnh bìa: trang đầu và trang cuối cuốn lịch (bìa chỉ có mặt trước) */
-export const COVERS = {
-  front: '/covers/bia-truoc.png',
-  back: '/covers/bia-sau.png',
-} as const
-
 /** Cuốn lịch: trang 0 = bìa trước, 1–12 = tháng 1–12, 13 = bìa sau */
 export const PAGE_COUNT = 14
 
-export type PageInfo =
-  | { kind: 'cover'; cover: keyof typeof COVERS }
-  | { kind: 'month'; month: number; year: number }
+export type PageInfo = { kind: 'cover'; cover: 'front' | 'back' } | { kind: 'month'; month: number; year: number }
 
 export function pageInfo(page: number): PageInfo {
   if (page <= 0) return { kind: 'cover', cover: 'front' }
