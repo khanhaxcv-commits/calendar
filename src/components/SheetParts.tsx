@@ -53,12 +53,12 @@ export function DesktopBackground() {
 function CompanyCentered() {
   return (
     <div className="flex flex-col items-center whitespace-nowrap">
-      <div className="leading-none font-extrabold tracking-[0.01em]" style={{ color: NAVY, fontSize: 25 }}>
+      <div className="leading-none font-extrabold tracking-[0.01em] text-brand-600" style={{ fontSize: 25 }}>
         {BRAND.companyName}
       </div>
       <div
-        className="mt-[11px] leading-none font-bold"
-        style={{ color: NAVY, fontSize: 19 }}
+        className="mt-[11px] leading-none font-bold text-brand-500"
+        style={{ fontSize: 19 }}
       >
         {BRAND.slogan}
       </div>
