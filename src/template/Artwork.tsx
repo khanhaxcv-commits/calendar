@@ -5,9 +5,9 @@
  * cho mặt sau, &guide=1 để thấy vùng lịch).
  */
 import { BRAND } from '../brand'
-import { ClockIcon, GlobeIcon, PhoneIcon, PinIcon } from '../components/icons'
+import { ClockIcon, GlobeIcon, NoteBookIcon, PhoneIcon, PinIcon } from '../components/icons'
 import type { Variant } from '../components/MonthCalendar'
-import { At, Company, DesktopBackground, DesktopFooter, DesktopHeader, Logo, NAVY } from '../components/SheetParts'
+import { At, Company, DesktopBackground, DesktopFooter, DesktopHeader, Logo } from '../components/SheetParts'
 import { DESIGN, PAGE_PAD, type Side } from '../lib/design'
 import { productForMonth } from '../lib/products'
 
@@ -33,21 +33,11 @@ function ProductCard({ w, h, month }: { w: number; h: number; month: number }) {
         className="flex shrink-0 items-center justify-center border-t-[3px] border-brand-500 bg-white px-5 text-center"
         style={{ height: captionH }}
       >
-        <p className="leading-snug font-bold [text-wrap:balance]" style={{ color: NAVY, fontSize: 16 }}>
+        <p className="leading-snug font-bold [text-wrap:balance]" style={{ color: '#111111', fontSize: 16 }}>
           {product.name}
         </p>
       </div>
     </div>
-  )
-}
-
-/** Biểu tượng sổ ghi chú (khung + dòng kẻ) */
-function NoteIcon({ size }: { size: number }) {
-  return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <rect x="4" y="4" width="16" height="17" rx="2" />
-      <path d="M8 2.5v3M12 2.5v3M16 2.5v3M8 10h8M8 13.5h8M8 17h5" />
-    </svg>
   )
 }
 
@@ -60,7 +50,7 @@ function NotesPanel({ w, h, headerH, lineGap, fontSize }: { w: number; h: number
         className="flex shrink-0 items-center gap-3 bg-gradient-to-b from-brand-400 to-brand-600 px-5 font-bold text-white"
         style={{ height: headerH, fontSize }}
       >
-        <NoteIcon size={fontSize * 1.35} />
+        <NoteBookIcon className="shrink-0 text-[1.35em]" />
         Ghi chú
       </div>
       <div className="relative flex-1 px-5">
@@ -122,11 +112,11 @@ function MobileArtwork() {
       </At>
 
       <div className="absolute inset-x-0 bottom-0 flex h-[150px] flex-col justify-center gap-1 px-4 text-[11.5px] leading-snug text-white">
-        <span className="flex items-center gap-1.5 text-[13px] font-semibold"><PhoneIcon className="size-4 shrink-0" />{BRAND.phones}</span>
-        <span className="flex items-center gap-1.5"><GlobeIcon className="size-4 shrink-0" />{BRAND.website} · {BRAND.email}</span>
-        <span className="flex items-center gap-1.5"><ClockIcon className="size-4 shrink-0" />{BRAND.hours}</span>
+        <span className="flex items-center gap-1.5 text-[13px] font-semibold"><PhoneIcon className="text-[16px] shrink-0" />{BRAND.phones}</span>
+        <span className="flex items-center gap-1.5"><GlobeIcon className="text-[16px] shrink-0" />{BRAND.website} · {BRAND.email}</span>
+        <span className="flex items-center gap-1.5"><ClockIcon className="text-[16px] shrink-0" />{BRAND.hours}</span>
         {BRAND.addresses.map((a) => (
-          <span key={a} className="flex items-center gap-1.5"><PinIcon className="size-4 shrink-0" />{a}</span>
+          <span key={a} className="flex items-center gap-1.5"><PinIcon className="text-[16px] shrink-0" />{a}</span>
         ))}
         <span className="pl-[22px]">MST: <b>{BRAND.taxCode}</b></span>
       </div>

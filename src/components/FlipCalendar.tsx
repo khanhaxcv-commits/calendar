@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { DESIGN, PAGE_COUNT, pageLabel, type Side } from '../lib/design'
 import { CalendarSheet } from './CalendarSheet'
 import type { Variant } from './MonthCalendar'
+import { Fa } from './icons'
 
 /** Số trang trong cuốn lịch: 0 = bìa trước, 1–12 = tháng 1–12, 13 = bìa sau */
 type Page = number
@@ -108,18 +109,12 @@ function SideToggle({ side, onChange }: { side: Side; onChange: (s: Side) => voi
     [
       'front',
       'Mặt trước',
-      <svg key="f" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <path d="M3 9h18M8 13h3M8 16h3M14 13h3v3h-3z" />
-      </svg>,
+      <Fa key="f" name="notebook" className="text-[22px]" />,
     ],
     [
       'back',
       'Mặt sau',
-      <svg key="b" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <rect x="4" y="4" width="16" height="17" rx="2" />
-        <path d="M8 2.5v3M12 2.5v3M16 2.5v3M8 10h8M8 13.5h8M8 17h5" />
-      </svg>,
+      <Fa key="b" name="calendar-days" className="text-[22px]" />,
     ],
   ]
   return (

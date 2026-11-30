@@ -5,6 +5,7 @@
  */
 import type { ReactNode } from 'react'
 import { DESIGN, PAGE_PAD } from '../lib/design'
+import { AwardIcon, Fa } from './icons'
 import type { Variant } from './MonthCalendar'
 import { Artwork } from '../template/Artwork'
 import { At, DesktopBackground, DesktopFooter, DesktopHeader, NAVY } from './SheetParts'
@@ -29,55 +30,15 @@ const COVER_TEXT = {
   },
 }
 
-/* ---------- Biểu tượng dịch vụ ---------- */
-const iconProps = {
-  viewBox: '0 0 24 24',
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeWidth: 1.7,
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  'aria-hidden': true,
-}
+/* ---------- Biểu tượng dịch vụ (Font Awesome Pro) ---------- */
 const ServiceIcons = {
-  sell: (
-    <svg {...iconProps}>
-      <path d="M7 8V3.5h10V8" />
-      <rect x="3" y="8" width="18" height="9" rx="2" />
-      <path d="M7 14h10v6.5H7z" />
-      <path d="M17.5 11h.01" />
-    </svg>
-  ),
-  rent: (
-    <svg {...iconProps}>
-      <path d="M12 3 2.5 8 12 13l9.5-5z" />
-      <path d="m2.5 12 9.5 5 9.5-5" />
-      <path d="m2.5 16 9.5 5 9.5-5" />
-    </svg>
-  ),
-  repair: (
-    <svg {...iconProps}>
-      <path d="M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3z" />
-      <path d="M4 4l5 5M3 7l3-3" />
-      <path d="m13 13 7 7" />
-    </svg>
-  ),
-  maintain: (
-    <svg {...iconProps}>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
-      <circle cx="12" cy="12" r="6.5" />
-    </svg>
-  ),
-  advise: (
-    <svg {...iconProps}>
-      <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
-      <rect x="2.5" y="13" width="4" height="6" rx="1.5" />
-      <rect x="17.5" y="13" width="4" height="6" rx="1.5" />
-      <path d="M19.5 19v.5a2.5 2.5 0 0 1-2.5 2.5h-3" />
-    </svg>
-  ),
+  sell: 'cart-shopping',
+  rent: 'calendar-clock',
+  repair: 'wrench',
+  maintain: 'gear',
+  advise: 'headset',
 }
+
 const SERVICES: [keyof typeof ServiceIcons, string, string][] = [
   ['sell', 'Bán', 'thiết bị'],
   ['rent', 'Cho', 'thuê'],
@@ -134,8 +95,8 @@ function ServiceCards({ size }: { size: number }) {
           className="flex flex-col items-center rounded-xl border border-brand-400/30 bg-white text-center"
           style={{ padding: `${size * 0.16}px 4px ${size * 0.14}px`, boxShadow: '0 4px 12px rgba(234,88,12,0.10)' }}
         >
-          <span className="text-brand-500" style={{ width: size * 0.36, height: size * 0.36 }}>
-            {ServiceIcons[icon]}
+          <span className="flex items-center justify-center text-brand-500" style={{ height: size * 0.36, fontSize: size * 0.34 }}>
+            <Fa name={ServiceIcons[icon]} />
           </span>
           <span className="font-bold text-[#b8430f]" style={{ fontSize: size * 0.17, lineHeight: 1.2, marginTop: size * 0.07 }}>
             {a}
@@ -214,11 +175,7 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
                 className="absolute flex items-center gap-3 rounded-xl bg-white"
                 style={{ left: 16, bottom: -38, padding: '12px 24px 12px 16px', boxShadow: '0 10px 26px rgba(120,60,10,0.2)' }}
               >
-                <svg viewBox="0 0 24 24" className="size-10 shrink-0 text-brand-500" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="9" r="6" />
-                  <circle cx="12" cy="9" r="2.5" />
-                  <path d="M8.5 14 7 22l5-3 5 3-1.5-8" />
-                </svg>
+                <AwardIcon className="shrink-0 text-[40px] text-brand-500" />
                 <div className="leading-tight whitespace-nowrap">
                   <div className="text-[26px] leading-none font-extrabold" style={{ color: NAVY }}>10+</div>
                   <div className="mt-1 text-[15px] font-medium text-stone-600">Năm kinh nghiệm</div>

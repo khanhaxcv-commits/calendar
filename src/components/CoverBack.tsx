@@ -66,10 +66,10 @@ export function CoverBack() {
             {col.tiles.map((t) => (
               <div
                 key={t.src}
-                className="w-full overflow-hidden rounded-[14px] bg-stone-100"
-                style={{ aspectRatio: t.ratio, boxShadow: '0 6px 16px rgba(120,60,10,0.16)' }}
+                className="box-border w-full overflow-hidden rounded-[14px] border-[5px] border-white bg-white"
+                style={{ aspectRatio: t.ratio, boxShadow: '0 6px 16px rgba(120,60,10,0.18)' }}
               >
-                <img src={`${BASE}/${t.src}.jpg`} alt={t.alt} draggable={false} className="size-full object-cover" />
+                <img src={`${BASE}/${t.src}.jpg`} alt={t.alt} draggable={false} className="size-full rounded-[9px] object-cover" />
               </div>
             ))}
           </div>

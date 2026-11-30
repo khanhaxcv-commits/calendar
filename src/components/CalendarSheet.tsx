@@ -25,7 +25,9 @@ export const CalendarSheet = memo(function CalendarSheet({
 }) {
   const info = pageInfo(page)
   const { w, h, sides } = DESIGN[variant]
-  const c = sides[side].calendar
+  // Trang tháng (bản ngang): mặt trước và mặt sau đã đổi chỗ cho nhau (mặt trước = ghi chú, mặt sau = ảnh máy + lịch lớn)
+  const monthSide: Side = variant === 'desktop' ? (side === 'front' ? 'back' : 'front') : side
+  const c = sides[monthSide].calendar
   return (
     <div className="absolute top-0 left-0 origin-top-left select-none" style={{ transform: `scale(${scale})` }}>
       {info.kind === 'cover' ? (
@@ -43,10 +45,10 @@ export const CalendarSheet = memo(function CalendarSheet({
       ) : (
         <div className="relative overflow-hidden rounded-2xl bg-white" style={{ width: w, height: h }}>
           <div className="absolute inset-0">
-            <Artwork variant={variant} side={side} guide={false} month={info.month} />
+            <Artwork variant={variant} side={monthSide} guide={false} month={info.month} />
           </div>
           <div className="absolute" style={{ left: c.x, top: c.y, width: c.w, height: c.h }}>
-            <MonthCalendar month={info.month} year={info.year} variant={variant} side={side} />
+            <MonthCalendar month={info.month} year={info.year} variant={variant} side={monthSide} />
           </div>
         </div>
       )}

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./assets/fontawesome-pro-v7/css/fontawesome.css";
+@import "./assets/fontawesome-pro-v7/css/light.css";
 
 @theme {
   --color-brand-50: #fff4ec;

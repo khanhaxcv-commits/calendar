@@ -5,7 +5,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { DESIGN, PAGE_PAD } from '../lib/design'
 import { BRAND } from '../brand'
-import { ClockIcon, GlobeIcon, MailIcon, PhoneIcon, PinIcon } from './icons'
+import { ClockIcon, GlobeIcon, MailIcon, PhoneIcon, PinIcon, TaxIcon } from './icons'
 
 export const NAVY = '#1c2d6b'
 
@@ -101,64 +101,54 @@ function FooterDivider() {
   return <span className="h-11 w-px shrink-0 bg-white/60" />
 }
 
-/** Biểu tượng mã số thuế (tờ giấy có dòng kẻ), cùng nét với các icon footer */
-function TaxIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <circle cx="12" cy="12" r="10.5" />
-      <path d="M8.5 7.5h7v9h-7zM10.3 10.5h3.4M10.3 13.5h3.4" />
-    </svg>
-  )
-}
-
 export function DesktopFooter() {
   const [hoursDays, hoursTime] = BRAND.hours.split(': ')
   return (
     <div
-      className="absolute inset-x-0 bottom-0 flex h-[80px] items-center justify-center gap-[13px] px-4 text-[13.5px] leading-[1.45] font-medium whitespace-nowrap text-white"
+      className="absolute inset-x-0 bottom-0 flex h-[80px] items-center justify-center gap-[13px] px-4 text-[13.5px] leading-[1.4] font-medium whitespace-nowrap text-white"
       style={{ background: 'linear-gradient(90deg,#f76707 0%,#f97316 50%,#e8590c 100%)' }}
     >
-      <div className="flex items-center gap-2">
-        <PinIcon className="size-6 shrink-0" />
+      <div className="flex items-center gap-2.5">
+        <PinIcon className="text-[24px] shrink-0" />
         <span className="text-[15px] font-bold">Địa chỉ:</span>
       </div>
       <FooterDivider />
-      <ul className="flex flex-col">
+      <ul className="flex flex-col gap-[7px]">
         {BRAND.addresses.map((a) => (
-          <li key={a} className="flex items-center gap-2">
+          <li key={a} className="flex items-center gap-[9px]">
             <span className="size-[5px] shrink-0 rounded-full bg-white" />
             {a}
           </li>
         ))}
       </ul>
       <FooterDivider />
-      <div className="flex flex-col">
-        <span className="flex items-center gap-2 font-semibold">
-          <GlobeIcon className="size-[17px] shrink-0" />
+      <div className="flex flex-col gap-[7px]">
+        <span className="flex items-center gap-[9px] font-semibold">
+          <GlobeIcon className="text-[17px] shrink-0" />
           {BRAND.website}
         </span>
-        <span className="flex items-center gap-2">
-          <TaxIcon className="size-[17px] shrink-0" />
+        <span className="flex items-center gap-[9px]">
+          <TaxIcon className="text-[17px] shrink-0" />
           <span>
             MST: <b className="font-semibold">{BRAND.taxCode}</b>
           </span>
         </span>
       </div>
       <FooterDivider />
-      <div className="flex flex-col">
-        <span className="flex items-center gap-2 font-semibold">
-          <PhoneIcon className="size-[17px] shrink-0" />
+      <div className="flex flex-col gap-[7px]">
+        <span className="flex items-center gap-[9px] font-semibold">
+          <PhoneIcon className="text-[17px] shrink-0" />
           {BRAND.phones}
         </span>
-        <span className="flex items-center gap-2">
-          <MailIcon className="size-[17px] shrink-0" />
+        <span className="flex items-center gap-[9px]">
+          <MailIcon className="text-[17px] shrink-0" />
           {BRAND.email}
         </span>
       </div>
       <FooterDivider />
       <div className="flex items-center gap-2.5">
-        <ClockIcon className="size-6 shrink-0" />
-        <div className="flex flex-col">
+        <ClockIcon className="text-[24px] shrink-0" />
+        <div className="flex flex-col gap-[7px]">
           <span>{hoursDays}</span>
           <span className="font-semibold">{hoursTime}</span>
         </div>
