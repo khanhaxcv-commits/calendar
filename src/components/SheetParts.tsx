@@ -79,7 +79,7 @@ export function DesktopHeader() {
       />
 
       <At x={36} y={38} style={{ display: 'flex', alignItems: 'center', gap: 22, height: 100 }}>
-        <Logo height={84} />
+        <Logo height={92} />
         <span className="h-[72px] w-px bg-stone-300" />
         <CompanyCentered />
       </At>

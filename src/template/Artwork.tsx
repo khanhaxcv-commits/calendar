@@ -114,11 +114,11 @@ function DesktopArtwork({ side }: { side: Side }) {
 
       {/* Mặt trước: ảnh sản phẩm · Mặt sau: khung ghi chú (thẳng hàng với lưới lịch) */}
       {side === 'front' ? (
-        <At x={704} y={220}>
+        <At x={704} y={226.4}>
           <ProductPanel w={380} h={533} />
         </At>
       ) : (
-        <At x={704} y={220}>
+        <At x={704} y={226.4}>
           <NotesPanel w={380} h={533} headerH={31} lineGap={40} fontSize={17} />
         </At>
       )}

@@ -22,6 +22,8 @@ const EN_MONTHS = [
 const SIZES = {
   desktop: { title: 34, en: 22, head: 15, num: 30, lunar: 16, holiday: 12 },
   desktopCompact: { title: 34, en: 22, head: 15, num: 26, lunar: 14, holiday: 11 },
+  // Mặt sau: "ngày | âm" chung một hàng nên chữ nhỏ hơn mặt trước
+  desktopBack: { title: 34, en: 22, head: 15, num: 26, lunar: 13, holiday: 10 },
   mobile: { title: 26, en: 15, head: 13, num: 22, lunar: 11, holiday: 8.5 },
 }
 /** Chiều cao 1 hàng ngày (px) ở bản ngang */
@@ -92,7 +94,7 @@ function NoteCell({ cell, col, size }: { cell: DayCell; col: number; size: Size 
           {cell.day}
         </span>
         <span className="w-px bg-stone-300" style={{ height: size.lunar * 1.2 }} />
-        <span className={lunarFirst ? 'font-semibold text-brand-600' : 'text-stone-600'} style={{ fontSize: size.lunar - 1 }}>
+        <span className={lunarFirst ? 'font-semibold text-brand-600' : 'text-stone-600'} style={{ fontSize: size.lunar }}>
           {formatLunar(cell.lunar)}
         </span>
       </div>
@@ -135,7 +137,7 @@ export function MonthCalendar({
             style={{ background: 'linear-gradient(180deg,#ff8a3d 0%,#f97316 55%,#ea580c 100%)', boxShadow: '0 4px 10px rgba(234,88,12,0.28)' }}
           />
           <span className="relative">
-            Tháng {String(month).padStart(2, '0')} / {year}
+            Tháng {String(month).padStart(2, '0')}/{year}
           </span>
         </h2>
         <span className="w-[3px] self-stretch rotate-[16deg] rounded-full bg-brand-500/80" style={{ margin: '4px 0' }} />
@@ -176,7 +178,7 @@ export function MonthCalendar({
         >
           {data.weeks.flat().map((cell, i) => (
             side === 'back' ? (
-              <NoteCell key={i} cell={cell} col={i % 7} size={size} />
+              <NoteCell key={i} cell={cell} col={i % 7} size={desktop ? SIZES.desktopBack : size} />
             ) : (
               <Cell key={i} cell={cell} col={i % 7} size={size} />
             )

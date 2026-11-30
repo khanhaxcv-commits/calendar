@@ -1,6 +1,6 @@
 /** Thông tin thương hiệu in trên tờ lịch. Sửa ở đây để đổi nội dung. */
 export const BRAND = {
-  logo: '/brand/logo.png',
+  logo: '/brand/logo-v1.png',
   logoAlt: 'CopiersVN',
   companyName: 'CÔNG TY CỔ PHẦN COPIERS VIỆT NAM',
   slogan: 'Có thương hiệu. Triệu niềm tin',
