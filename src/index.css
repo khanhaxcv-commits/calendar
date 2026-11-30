@@ -20,14 +20,15 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Kích thước cuốn lịch theo tỉ lệ thiết kế (CalendarSheet DESIGN): dọc 400×760 trên điện thoại, ngang 1114×685 trên máy tính */
+/* Kích thước cuốn lịch theo tỉ lệ ảnh nền (lib/design.ts), FlipCalendar gán --ratio-mobile / --ratio-desktop */
 .calendar-size {
-  width: min(100%, 460px, calc((100dvh - 170px) * 400 / 760));
-  aspect-ratio: 400 / 760;
+  width: min(100%, 460px, calc((100dvh - 170px) * var(--ratio-mobile)));
+  aspect-ratio: var(--ratio-mobile);
 }
 @media (min-width: 640px) {
   .calendar-size {
-    width: min(100%, 1240px, calc((100dvh - 190px) * 1114 / 685));
-    aspect-ratio: 1114 / 685;
+    /* chừa 2 bên 112px cho cột nút đổi mặt (bên trái) và cân đối bên phải */
+    width: min(calc(100% - 224px), 1240px, calc((100dvh - 190px) * var(--ratio-desktop)));
+    aspect-ratio: var(--ratio-desktop);
   }
 }

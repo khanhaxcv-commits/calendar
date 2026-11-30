@@ -1,4 +1,5 @@
 import { buildMonth, formatLunar, type DayCell } from '../lib/calendar'
+import type { Side } from '../lib/design'
 
 export type Variant = 'desktop' | 'mobile'
 
@@ -31,10 +32,9 @@ function headerColor(i: number): string {
   return 'bg-gradient-to-b from-brand-400 to-brand-600'
 }
 
-function Cell({ cell, col, size, showBadge }: { cell: DayCell; col: number; size: Size; showBadge: boolean }) {
+function Cell({ cell, col, size }: { cell: DayCell; col: number; size: Size }) {
   const border = col < 6 ? 'border-r' : ''
   const red = cell.isSunday || cell.isDayOff
-  const today = cell.isToday && !cell.outside
   const showAL = cell.day === 1 && !cell.outside
   const lunarFirst = cell.lunar.day === 1
   // Ngày của tháng liền kề: chỉ hiện số + ngày âm, làm mờ
@@ -42,26 +42,18 @@ function Cell({ cell, col, size, showBadge }: { cell: DayCell; col: number; size
 
   return (
     <div
-      aria-current={today ? 'date' : undefined}
-      className={`relative flex min-h-0 flex-col items-center justify-center gap-px overflow-hidden border-b border-stone-200 px-0.5 text-center ${border} ${
-        today ? 'bg-[#ffe3c2]' : ''
-      }`}
+      className={`relative flex min-h-0 flex-col items-center justify-center gap-px overflow-hidden border-b border-stone-200 px-0.5 text-center ${border}`}
     >
-      {today && <span className="pointer-events-none absolute inset-0 ring-2 ring-brand-500 ring-inset" />}
       <div className={`flex flex-col items-center gap-0.5 ${cell.outside ? 'opacity-30' : ''}`}>
         <span
-          className={`leading-none font-bold ${today ? 'text-brand-600' : red ? 'text-sun-500' : 'text-stone-900'}`}
+          className={`leading-none font-bold ${red ? 'text-sun-500' : 'text-stone-900'}`}
           style={{ fontSize: size.num }}
         >
           {cell.day}
         </span>
         <span
           className={`leading-tight ${
-            lunarFirst && !cell.outside
-              ? 'font-semibold text-brand-600'
-              : today
-                ? 'font-medium text-stone-700'
-                : 'text-stone-500'
+            lunarFirst && !cell.outside ? 'font-semibold text-brand-600' : 'text-stone-500'
           }`}
           style={{ fontSize: size.lunar }}
         >
@@ -84,17 +76,52 @@ function Cell({ cell, col, size, showBadge }: { cell: DayCell; col: number; size
           {holiday.name}
         </span>
       )}
-      {today && showBadge && (
-        <span className="absolute top-1 right-1 rounded-sm bg-brand-500 px-1 text-[8.5px] leading-tight font-bold text-white uppercase">
-          Hôm nay
+    </div>
+  )
+}
+
+/**
+ * Ô ngày mặt sau: "số ngày | ngày âm" trên một hàng (không ghi ngày lễ), rồi 2 dòng kẻ để ghi chú.
+ * Ngày của tháng liền kề để trống cho gọn.
+ */
+function NoteCell({ cell, col, size }: { cell: DayCell; col: number; size: Size }) {
+  const border = col < 6 ? 'border-r' : ''
+  if (cell.outside) return <div className={`border-b border-stone-200 ${border}`} />
+  const red = cell.isSunday || cell.isDayOff
+  const lunarFirst = cell.lunar.day === 1
+  return (
+    <div className={`relative flex min-h-0 flex-col items-center overflow-hidden border-b border-stone-200 px-1.5 pt-[7%] ${border}`}>
+      <div className="flex items-center gap-1.5 leading-none whitespace-nowrap">
+        <span className={`font-bold ${red ? 'text-sun-500' : 'text-stone-900'}`} style={{ fontSize: size.num * 0.86 }}>
+          {cell.day}
         </span>
-      )}
+        <span className="text-stone-300" style={{ fontSize: size.lunar * 1.1 }}>
+          |
+        </span>
+        <span className={lunarFirst ? 'font-semibold text-brand-600' : 'text-stone-600'} style={{ fontSize: size.lunar }}>
+          {formatLunar(cell.lunar)}
+        </span>
+      </div>
+      {/* 2 dòng kẻ ghi chú */}
+      <div className="absolute inset-x-2.5 bottom-[30%] border-b border-stone-300" />
+      <div className="absolute inset-x-2.5 bottom-[9%] border-b border-stone-300" />
     </div>
   )
 }
 
 /** Tiêu đề tháng + lưới ngày. Kích thước theo khung cha (đặt chiều cao cho khung cha). */
-export function MonthCalendar({ month, year, variant }: { month: number; year: number; variant: Variant }) {
+export function MonthCalendar({
+  month,
+  year,
+  variant,
+  side = 'front',
+}: {
+  month: number
+  year: number
+  variant: Variant
+  /** Mặt sau: ô ngày có dòng kẻ ghi chú */
+  side?: Side
+}) {
   const data = buildMonth(month, year)
   const desktop = variant === 'desktop'
   const size = desktop ? (data.weeks.length > 5 ? SIZES.desktopCompact : SIZES.desktop) : SIZES.mobile
@@ -103,13 +130,13 @@ export function MonthCalendar({ month, year, variant }: { month: number; year: n
     <div className="flex h-full w-full flex-col select-none">
       <div className={`flex items-baseline px-1 ${desktop ? 'gap-5 pb-4' : 'gap-3 pb-3'}`}>
         <h2
-          className="leading-none font-extrabold tracking-tight whitespace-nowrap text-brand-500 italic"
+          className="leading-none font-extrabold tracking-tight whitespace-nowrap text-brand-500"
           style={{ fontSize: size.title }}
         >
           Tháng {String(month).padStart(2, '0')}/{year}
         </h2>
         <span className="w-px self-stretch bg-stone-300" />
-        <span className="leading-none font-semibold whitespace-nowrap text-stone-500 italic" style={{ fontSize: size.en }}>
+        <span className="leading-none font-semibold whitespace-nowrap text-stone-500" style={{ fontSize: size.en }}>
           {EN_MONTHS[month - 1]} {year}
         </span>
       </div>
@@ -133,7 +160,11 @@ export function MonthCalendar({ month, year, variant }: { month: number; year: n
           style={{ gridTemplateRows: `repeat(${data.weeks.length}, minmax(0, 1fr))` }}
         >
           {data.weeks.flat().map((cell, i) => (
-            <Cell key={i} cell={cell} col={i % 7} size={size} showBadge={desktop && data.weeks.length <= 5} />
+            side === 'back' ? (
+              <NoteCell key={i} cell={cell} col={i % 7} size={size} />
+            ) : (
+              <Cell key={i} cell={cell} col={i % 7} size={size} />
+            )
           ))}
         </div>
       </div>

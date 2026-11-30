@@ -2,10 +2,11 @@
 export const BRAND = {
   logo: '/brand/logo.png',
   logoAlt: 'CopiersVN',
-  companyLines: ['CÔNG TY CỔ PHẦN', 'COPIERS VIỆT NAM'],
-  /** Ảnh bên phải tờ lịch (tạm cắt từ ảnh mẫu, nên thay bằng ảnh gốc độ phân giải cao) */
-  photo: '/brand/products.webp',
-  photoAlt: 'Máy photocopy Toshiba và Ricoh',
+  companyName: 'CÔNG TY CỔ PHẦN COPIERS VIỆT NAM',
+  slogan: 'Có thương hiệu triệu niềm tin',
+  /** Ảnh sản phẩm bên phải tờ lịch: PNG nền trong suốt, máy đứng thẳng, cắt sát mép */
+  photo: '/brand/products.png',
+  photoAlt: 'Máy photocopy Ricoh MP C306ZSPF',
   phones: '0913 789 085 – 0909 849 228',
   website: 'copiersvn.com',
   email: 'congtycpcopiersvn@gmail.com',

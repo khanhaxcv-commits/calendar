@@ -1,7 +1,7 @@
 import { animate, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MAX_YEAR, MIN_YEAR, shiftMonth } from '../lib/calendar'
-import { DESIGN } from '../lib/design'
+import { DESIGN, type Side } from '../lib/design'
 import { CalendarSheet } from './CalendarSheet'
 import type { Variant } from './MonthCalendar'
 
@@ -50,7 +50,7 @@ function useSheetLayout(ref: React.RefObject<HTMLDivElement | null>) {
   return { variant, scale: width / DESIGN[variant].w }
 }
 
-type Layout = ReturnType<typeof useSheetLayout>
+type Layout = ReturnType<typeof useSheetLayout> & { side: Side }
 
 function initialMonth(): YM {
   const now = new Date()
@@ -105,6 +105,52 @@ function Binding() {
   )
 }
 
+/** Nút đổi mặt lịch, xếp dọc */
+function SideToggle({ side, onChange }: { side: Side; onChange: (s: Side) => void }) {
+  const items: [Side, string, React.ReactNode][] = [
+    [
+      'front',
+      'Mặt trước',
+      <svg key="f" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M3 9h18M8 13h3M8 16h3M14 13h3v3h-3z" />
+      </svg>,
+    ],
+    [
+      'back',
+      'Mặt sau',
+      <svg key="b" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <rect x="4" y="4" width="16" height="17" rx="2" />
+        <path d="M8 2.5v3M12 2.5v3M16 2.5v3M8 10h8M8 13.5h8M8 17h5" />
+      </svg>,
+    ],
+  ]
+  return (
+    <div
+      role="group"
+      aria-label="Mặt lịch"
+      className="flex w-[92px] flex-col gap-1.5 rounded-2xl bg-white p-1.5 shadow-md"
+    >
+      {items.map(([value, label, icon]) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={side === value}
+          onClick={() => onChange(value)}
+          className={`flex flex-col items-center gap-1.5 rounded-xl px-1 py-3.5 text-[13px] leading-tight font-semibold transition active:scale-95 ${
+            side === value
+              ? 'bg-gradient-to-b from-brand-400 to-brand-600 text-white shadow'
+              : 'text-brand-600 hover:bg-brand-50'
+          }`}
+        >
+          {icon}
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function FlipCalendar() {
   const [current, setCurrent] = useState<YM>(initialMonth)
   const [flip, setFlip] = useState<Flip | null>(null)
@@ -112,7 +158,13 @@ export function FlipCalendar() {
   const flipping = useRef(false)
   const stageRef = useRef<HTMLDivElement>(null)
 
-  const layout = useSheetLayout(stageRef)
+  const sheetLayout = useSheetLayout(stageRef)
+  const [side, setSide] = useState<Side>('front')
+  // Điện thoại chỉ có mặt trước
+  const layout = { ...sheetLayout, side: sheetLayout.variant === 'desktop' ? side : ('front' as Side) }
+  /** Độ hiện của tờ lịch khi đổi mặt (mờ dần → đổi mặt → hiện lại) */
+  const sideFade = useMotionValue(1)
+  const sideScale = useTransform(sideFade, [0, 1], [0.97, 1])
   const baseShadow = useTransform(angle, [0, 90, 180], [0.3, 0.12, 0])
 
   /** Bắt đầu một lần lật (đặt góc khởi đầu), trả về false nếu không lật được. */
@@ -126,6 +178,16 @@ export function FlipCalendar() {
     },
     [angle],
   )
+
+  /** Đổi mặt trước / mặt sau: tờ lịch mờ đi, đổi mặt rồi hiện lại */
+  const switchSide = async (target: Side) => {
+    if (target === side || flipping.current) return
+    flipping.current = true
+    await animate(sideFade, 0, { duration: 0.16, ease: 'easeIn' })
+    setSide(target)
+    await animate(sideFade, 1, { duration: 0.24, ease: 'easeOut' })
+    flipping.current = false
+  }
 
   /** Chạy animation tới đích (hoàn tất) hoặc quay về (hủy). */
   const settle = useCallback(
@@ -257,14 +319,24 @@ export function FlipCalendar() {
   return (
     <div className="flex w-full flex-col items-center gap-5 sm:gap-7">
       {/* Cuốn lịch */}
-      <div className="calendar-size relative mt-5" style={{ perspective: 2600 }}>
+      <div
+        className="calendar-size relative mt-5"
+        style={
+          {
+            perspective: 2600,
+            '--ratio-mobile': DESIGN.mobile.w / DESIGN.mobile.h,
+            '--ratio-desktop': DESIGN.desktop.w / DESIGN.desktop.h,
+          } as React.CSSProperties
+        }
+      >
         {/* Các tờ lịch phía sau tạo độ dày */}
         <div className="absolute inset-x-1 top-1.5 -bottom-1.5 rounded-2xl bg-stone-50 shadow-sm" />
         <div className="absolute inset-x-2 top-3 -bottom-3 rounded-2xl bg-stone-100 shadow-lg" />
 
-        <div
+        <motion.div
           ref={stageRef}
           className="relative h-full w-full cursor-grab touch-none active:cursor-grabbing"
+          style={{ opacity: sideFade, scale: sideScale }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -280,9 +352,14 @@ export function FlipCalendar() {
             )}
           </div>
           {sheetPage && <FlippingSheet page={sheetPage} angle={angle} layout={layout} />}
-        </div>
+        </motion.div>
 
         <Binding />
+
+        {/* Đổi mặt lịch: cột dọc sát cạnh trái tờ lịch (chỉ bản máy tính) */}
+        <div className="absolute top-1/2 right-full mr-5 -translate-y-1/2 max-sm:hidden">
+          <SideToggle side={side} onChange={switchSide} />
+        </div>
       </div>
 
       {/* Điều khiển */}
