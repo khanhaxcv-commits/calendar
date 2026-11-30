@@ -4,14 +4,13 @@
  */
 import type { CSSProperties, ReactNode } from 'react'
 import { BRAND } from '../brand'
-import { CALENDAR_YEAR } from '../lib/design'
 import { ClockIcon, GlobeIcon, MailIcon, PhoneIcon, PinIcon } from './icons'
 
 export const NAVY = '#1c2d6b'
-const LOGO_RATIO = 2029 / 1021
 
+/** Chỉ cố định chiều cao, chiều rộng tự theo tỉ lệ ảnh để logo không bị méo */
 export function Logo({ height }: { height: number }) {
-  return <img src={BRAND.logo} alt={BRAND.logoAlt} draggable={false} style={{ height, width: height * LOGO_RATIO }} />
+  return <img src={BRAND.logo} alt={BRAND.logoAlt} draggable={false} style={{ height, width: 'auto' }} />
 }
 
 export function Company({ fontSize, sloganSize }: { fontSize: number; sloganSize: number }) {
@@ -66,33 +65,22 @@ function CompanyCentered() {
   )
 }
 
-/** Header 3 cụm: logo | tên công ty + slogan | khối cam vát chéo ghi năm */
+/** Header 3 cụm cùng chiều cao: logo | tên công ty + slogan | năm 2027 */
 export function DesktopHeader() {
   return (
     <>
-      {/* Khối năm góc phải: dải cam nhạt phía sau + khối cam vát chéo */}
-      <div
-        className="absolute top-0 right-0 h-[150px] w-[320px]"
-        style={{ background: '#fed7aa', clipPath: 'polygon(30% 0, 100% 0, 100% 100%, 0 100%)' }}
+      {/* Năm 2027: ảnh chữ cam có vệt cong, đặt góc phải cùng hàng với logo và tên công ty */}
+      <img
+        src="/covers/bold-orange-2027-with-swooshes.png"
+        alt="2027"
+        draggable={false}
+        className="absolute"
+        style={{ right: 44, top: 38, height: 100, width: 'auto' }}
       />
-      <div
-        className="absolute top-0 right-0 flex h-[150px] w-[300px] items-center justify-end pt-[22px] pr-[34px]"
-        style={{
-          background: 'linear-gradient(120deg,#fb923c 0%,#f97316 45%,#ea580c 100%)',
-          clipPath: 'polygon(32% 0, 100% 0, 100% 100%, 8% 100%)',
-        }}
-      >
-        <span
-          className="leading-none font-extrabold tracking-tight text-white"
-          style={{ fontSize: 72, textShadow: '0 4px 10px rgba(150,50,0,0.30)' }}
-        >
-          {CALENDAR_YEAR}
-        </span>
-      </div>
 
-      <At x={30} y={34} style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
-        <Logo height={112} />
-        <span className="h-[84px] w-px bg-stone-300" />
+      <At x={36} y={38} style={{ display: 'flex', alignItems: 'center', gap: 22, height: 100 }}>
+        <Logo height={84} />
+        <span className="h-[72px] w-px bg-stone-300" />
         <CompanyCentered />
       </At>
     </>
@@ -161,7 +149,7 @@ export function DesktopFooter() {
       <div className="flex items-center gap-2.5">
         <ClockIcon className="size-6 shrink-0" />
         <div className="flex flex-col">
-          <span>{hoursDays}:</span>
+          <span>{hoursDays}</span>
           <span className="font-semibold">{hoursTime}</span>
         </div>
       </div>
