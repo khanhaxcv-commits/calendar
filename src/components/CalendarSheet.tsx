@@ -2,6 +2,7 @@ import { memo } from 'react'
 import { DESIGN, pageInfo, type Side } from '../lib/design'
 import { Artwork } from '../template/Artwork'
 import { Cover } from './Cover'
+import { CoverBack } from './CoverBack'
 import { MonthCalendar, type Variant } from './MonthCalendar'
 
 /**
@@ -29,8 +30,13 @@ export const CalendarSheet = memo(function CalendarSheet({
     <div className="absolute top-0 left-0 origin-top-left select-none" style={{ transform: `scale(${scale})` }}>
       {info.kind === 'cover' ? (
         side === 'back' ? (
-          // Mặt sau trang bìa: giấy trắng trơn
-          <div className="rounded-2xl bg-white" style={{ width: w, height: h }} />
+          info.cover === 'front' && variant === 'desktop' ? (
+            // Mặt sau bìa trước: bộ ảnh hoạt động
+            <CoverBack />
+          ) : (
+            // Các mặt sau còn lại của trang bìa: giấy trắng trơn
+            <div className="rounded-2xl bg-white" style={{ width: w, height: h }} />
+          )
         ) : (
           <Cover cover={info.cover} variant={variant} />
         )

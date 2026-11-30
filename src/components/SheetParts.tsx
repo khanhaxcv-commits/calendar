@@ -3,7 +3,7 @@
  * Dùng cho ảnh nền trang tháng (template/Artwork.tsx) và trang bìa (components/Cover.tsx).
  */
 import type { CSSProperties, ReactNode } from 'react'
-import { PAGE_PAD } from '../lib/design'
+import { DESIGN, PAGE_PAD } from '../lib/design'
 import { BRAND } from '../brand'
 import { ClockIcon, GlobeIcon, MailIcon, PhoneIcon, PinIcon } from './icons'
 
@@ -69,22 +69,31 @@ function CompanyCentered() {
 /** Header 3 cụm cùng chiều cao: logo | tên công ty + slogan | năm 2027 */
 export function DesktopHeader() {
   return (
-    <>
-      {/* Năm 2027: ảnh đã cắt sát chữ, mép phải thẳng với lề PAGE_PAD, canh giữa theo hàng logo */}
-      <img
-        src="/covers/bold-orange-2027-with-swooshes.png"
-        alt="2027"
-        draggable={false}
-        className="absolute"
-        style={{ right: PAGE_PAD, top: 43, height: 90, width: 'auto' }}
-      />
-
-      <At x={PAGE_PAD} y={38} style={{ display: 'flex', alignItems: 'center', gap: 22, height: 100 }}>
+    /* 3 cột: logo | tên công ty | năm 2027. Hai cột ngoài cùng rộng 1fr nên tên công ty luôn nằm đúng giữa trang */
+    <At
+      x={PAGE_PAD}
+      y={38}
+      style={{
+        width: DESIGN.desktop.w - PAGE_PAD * 2,
+        height: 100,
+        display: 'grid',
+        gridTemplateColumns: '1fr auto 1fr',
+        alignItems: 'center',
+      }}
+    >
+      <div className="flex justify-start">
         <Logo height={92} />
-        <span className="h-[72px] w-px bg-stone-300" />
-        <CompanyCentered />
-      </At>
-    </>
+      </div>
+      <CompanyCentered />
+      <div className="flex justify-end">
+        <img
+          src="/covers/bold-orange-2027-with-swooshes.png"
+          alt="2027"
+          draggable={false}
+          style={{ height: 90, width: 'auto' }}
+        />
+      </div>
+    </At>
   )
 }
 
