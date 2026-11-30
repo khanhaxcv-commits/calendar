@@ -17,10 +17,10 @@ export const DESIGN: Record<'desktop' | 'mobile', { w: number; h: number; sides:
   /** Lịch ngang (máy tính, máy tính bảng) */
   desktop: {
     w: 1114,
-    h: 760,
+    h: 849, // 21 × 16 cm (khổ in ngang)
     sides: {
-      front: { calendar: { x: 36, y: 162, w: 640, h: 502 } },
-      back: { calendar: { x: 36, y: 162, w: 640, h: 502 } },
+      front: { calendar: { x: 36, y: 162, w: 640, h: 591 } },
+      back: { calendar: { x: 36, y: 162, w: 640, h: 591 } },
     },
   },
   /** Lịch dọc (điện thoại) — không có mặt sau, dùng lại mặt trước */

@@ -3,7 +3,7 @@ export const BRAND = {
   logo: '/brand/logo.png',
   logoAlt: 'CopiersVN',
   companyName: 'CÔNG TY CỔ PHẦN COPIERS VIỆT NAM',
-  slogan: 'Có thương hiệu triệu niềm tin',
+  slogan: 'Có thương hiệu. Triệu niềm tin',
   /** Ảnh sản phẩm bên phải tờ lịch: PNG nền trong suốt, máy đứng thẳng, cắt sát mép */
   photo: '/brand/products.png',
   photoAlt: 'Máy photocopy Ricoh MP C306ZSPF',

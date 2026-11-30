@@ -12,7 +12,7 @@ import { At, DesktopBackground, DesktopFooter, DesktopHeader, NAVY } from './She
 /** Nội dung chữ trên 2 trang bìa */
 const COVER_TEXT = {
   front: {
-    photo: '/covers/anh-doi-ngu.jpg',
+    photo: '/brand/doi-ngu-cong-ty-cp-copiers-viet-nam.jpg',
     titleLead: 'Về',
     titleMain: 'Copiers Việt Nam',
     ribbon: 'Có thương hiệu, triệu niềm tin',
@@ -203,11 +203,36 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
 
       {cover === 'front' ? (
         <>
-          <At x={32} y={168}>
-            <Photo src={t.front.photo} w={478} h={494} />
+          <At x={32} y={314}>
+            {/* ảnh ngang 16:9 → khung chữ nhật đúng tỉ lệ để thấy trọn ảnh */}
+            <div className="relative" style={{ width: 478, height: 273 }}>
+              {/* khối cam lệch góc phía sau ảnh */}
+              <div
+                className="absolute rounded-2xl"
+                style={{ left: -16, top: -16, width: 250, height: 190, background: 'linear-gradient(135deg,#fdba74,#f97316)' }}
+              />
+              <div className="relative">
+                <Photo src={t.front.photo} w={478} h={273} radius={12} />
+              </div>
+              {/* ô thông tin chữ nhật đè góc dưới trái ảnh */}
+              <div
+                className="absolute flex items-center gap-3 rounded-xl bg-white"
+                style={{ left: 16, bottom: -38, padding: '12px 24px 12px 16px', boxShadow: '0 10px 26px rgba(120,60,10,0.2)' }}
+              >
+                <svg viewBox="0 0 24 24" className="size-10 shrink-0 text-brand-500" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="9" r="6" />
+                  <circle cx="12" cy="9" r="2.5" />
+                  <path d="M8.5 14 7 22l5-3 5 3-1.5-8" />
+                </svg>
+                <div className="leading-tight whitespace-nowrap">
+                  <div className="text-[26px] leading-none font-extrabold" style={{ color: NAVY }}>10+</div>
+                  <div className="mt-1 text-[15px] font-medium text-stone-600">Năm kinh nghiệm</div>
+                </div>
+              </div>
+            </div>
           </At>
           {/* cột phải bắt đầu dưới cành mai */}
-          <At x={538} y={238} style={{ width: 546 }}>
+          <At x={538} y={282} style={{ width: 546 }}>
             <div className="flex flex-col gap-[15px]">
               <h1 className="leading-none font-extrabold tracking-tight" style={{ fontSize: 44 }}>
                 <span style={{ color: NAVY }}>{t.front.titleLead} </span>
@@ -222,7 +247,7 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
         </>
       ) : (
         <>
-          <At x={32} y={164} style={{ width: 560 }}>
+          <At x={32} y={206} style={{ width: 560 }}>
             <div className="flex flex-col gap-[13px]">
               <h1 className="leading-none font-extrabold tracking-tight text-brand-500" style={{ fontSize: 46 }}>
                 {t.back.title}
@@ -236,7 +261,7 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
               <Thanks fontSize={22} />
             </div>
           </At>
-          <At x={612} y={238}>
+          <At x={612} y={282}>
             <Photo src={t.back.photo} w={472} h={424} />
           </At>
         </>

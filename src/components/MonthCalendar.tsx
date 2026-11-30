@@ -24,6 +24,8 @@ const SIZES = {
   desktopCompact: { title: 42, en: 24, head: 15, num: 23, lunar: 11.5, holiday: 9.5 },
   mobile: { title: 30, en: 16, head: 13, num: 22, lunar: 11, holiday: 8.5 },
 }
+/** Chiều cao 1 hàng ngày (px) ở bản ngang */
+const ROW_H = 100
 type Size = (typeof SIZES)['desktop']
 
 function headerColor(i: number): string {
@@ -97,8 +99,8 @@ function NoteCell({ cell, col, size }: { cell: DayCell; col: number; size: Size 
         </span>
       </div>
       {/* 2 dòng kẻ ghi chú */}
-      <div className="absolute inset-x-2.5 bottom-[30%] border-b border-stone-300" />
-      <div className="absolute inset-x-2.5 bottom-[9%] border-b border-stone-300" />
+      <div className="absolute inset-x-2.5 bottom-[40%] border-b border-stone-300" />
+      <div className="absolute inset-x-2.5 bottom-[19%] border-b border-stone-300" />
     </div>
   )
 }
@@ -118,6 +120,8 @@ export function MonthCalendar({
 }) {
   const data = buildMonth(month, year)
   const desktop = variant === 'desktop'
+  // Desktop: chiều cao mỗi hàng cố định (như tháng 5 hàng); tháng 4 hàng thì khung lịch ngắn lại
+  const fixedRows = desktop && data.weeks.length <= 5
   const size = desktop ? (data.weeks.length > 5 ? SIZES.desktopCompact : SIZES.desktop) : SIZES.mobile
 
   return (
@@ -135,7 +139,9 @@ export function MonthCalendar({
         </span>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-stone-200 bg-white">
+      <div
+        className={`flex min-h-0 flex-col overflow-hidden rounded-xl border border-stone-200 bg-white ${fixedRows ? 'flex-none' : 'flex-1'}`}
+      >
         <div className="grid grid-cols-7">
           {WEEKDAYS.map((w, i) => (
             <div
@@ -151,7 +157,11 @@ export function MonthCalendar({
         </div>
         <div
           className="grid min-h-0 flex-1 grid-cols-7 [&>*:nth-last-child(-n+7)]:border-b-0"
-          style={{ gridTemplateRows: `repeat(${data.weeks.length}, minmax(0, 1fr))` }}
+          style={{
+            gridTemplateRows: fixedRows
+              ? `repeat(${data.weeks.length}, ${ROW_H}px)`
+              : `repeat(${data.weeks.length}, minmax(0, 1fr))`,
+          }}
         >
           {data.weeks.flat().map((cell, i) => (
             side === 'back' ? (

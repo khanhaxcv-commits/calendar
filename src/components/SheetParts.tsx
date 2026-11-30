@@ -49,7 +49,7 @@ export function DesktopBackground() {
   )
 }
 
-/** Tên công ty + slogan trong khung viền bo tròn, canh giữa */
+/** Tên công ty + slogan trong khung viền vuông, canh giữa */
 function CompanyCentered() {
   return (
     <div className="flex flex-col items-center whitespace-nowrap">
@@ -57,8 +57,8 @@ function CompanyCentered() {
         {BRAND.companyName}
       </div>
       <div
-        className="mt-[11px] rounded-full border-2 bg-white/70 leading-none font-bold"
-        style={{ borderColor: NAVY, color: NAVY, fontSize: 19, padding: '7px 26px 8px' }}
+        className="mt-[11px] leading-none font-bold"
+        style={{ color: NAVY, fontSize: 19 }}
       >
         {BRAND.slogan}
       </div>
