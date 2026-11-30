@@ -20,9 +20,9 @@ const EN_MONTHS = [
 
 /** Cỡ chữ (px) theo bố cục; tháng 6 hàng dùng cỡ nhỏ hơn để vừa ô. */
 const SIZES = {
-  desktop: { title: 42, en: 24, head: 15, num: 27, lunar: 12.5, holiday: 10, clamp: 2 },
-  desktopCompact: { title: 42, en: 24, head: 15, num: 23, lunar: 11.5, holiday: 9.5, clamp: 1 },
-  mobile: { title: 30, en: 16, head: 13, num: 22, lunar: 11, holiday: 8.5, clamp: 2 },
+  desktop: { title: 42, en: 24, head: 15, num: 27, lunar: 12.5, holiday: 10 },
+  desktopCompact: { title: 42, en: 24, head: 15, num: 23, lunar: 11.5, holiday: 9.5 },
+  mobile: { title: 30, en: 16, head: 13, num: 22, lunar: 11, holiday: 8.5 },
 }
 type Size = (typeof SIZES)['desktop']
 
@@ -42,7 +42,7 @@ function Cell({ cell, col, size }: { cell: DayCell; col: number; size: Size }) {
 
   return (
     <div
-      className={`relative flex min-h-0 flex-col items-center justify-center gap-px overflow-hidden border-b border-stone-200 px-0.5 text-center ${border}`}
+      className={`relative flex min-h-0 flex-col items-center justify-center overflow-hidden border-b border-stone-200 px-0.5 text-center ${border}`}
     >
       <div className={`flex flex-col items-center gap-0.5 ${cell.outside ? 'opacity-30' : ''}`}>
         <span
@@ -61,17 +61,12 @@ function Cell({ cell, col, size }: { cell: DayCell; col: number; size: Size }) {
           {showAL && ' ÂL'}
         </span>
       </div>
+      {/* Ngày lễ treo ngay dưới ngày âm, không đẩy số ngày lệch khỏi giữa ô; dài quá thì "…" */}
       {holiday && (
         <span
           title={cell.holidays.map((h) => h.name).join(', ')}
-          className={`leading-[1.1] font-semibold ${holiday.dayOff ? 'text-sun-600' : 'text-brand-600'}`}
-          style={{
-            fontSize: size.holiday,
-            display: '-webkit-box',
-            WebkitLineClamp: size.clamp,
-            WebkitBoxOrient: 'vertical',
-            overflow: 'hidden',
-          }}
+          className={`absolute inset-x-1 truncate leading-tight font-semibold ${holiday.dayOff ? 'text-sun-600' : 'text-brand-600'}`}
+          style={{ fontSize: size.holiday, top: `calc(50% + ${(size.num + size.lunar * 1.25 + 2) / 2 + 1}px)` }}
         >
           {holiday.name}
         </span>
