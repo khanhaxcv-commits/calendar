@@ -3,6 +3,7 @@ import { DESIGN, pageInfo, type Side } from '../lib/design'
 import { Artwork } from '../template/Artwork'
 import { Cover } from './Cover'
 import { CoverBack } from './CoverBack'
+import { CoverImage } from './CoverImage'
 import { MonthCalendar, type Variant } from './MonthCalendar'
 
 /**
@@ -31,16 +32,19 @@ export const CalendarSheet = memo(function CalendarSheet({
   return (
     <div className="absolute top-0 left-0 origin-top-left select-none" style={{ transform: `scale(${scale})` }}>
       {info.kind === 'cover' ? (
-        side === 'back' ? (
-          info.cover === 'front' && variant === 'desktop' ? (
-            // Mặt sau bìa trước: bộ ảnh hoạt động
+        info.cover === 'front' ? (
+          // Bìa trước: mặt trước là ảnh chào năm mới, mặt sau là bộ ảnh hoạt động (xếp kiểu B)
+          side === 'back' && variant === 'desktop' ? <CoverBack layout="b" /> : <CoverImage variant={variant} />
+        ) : side === 'back' ? (
+          info.cover === 'intro' && variant === 'desktop' ? (
+            // Mặt sau trang giới thiệu: bộ ảnh hoạt động (kiểu A)
             <CoverBack />
           ) : (
-            // Các mặt sau còn lại của trang bìa: giấy trắng trơn
+            // Các mặt sau còn lại: giấy trắng trơn
             <div className="rounded-2xl bg-white" style={{ width: w, height: h }} />
           )
         ) : (
-          <Cover cover={info.cover} variant={variant} />
+          <Cover cover={info.cover === 'intro' ? 'front' : 'back'} variant={variant} />
         )
       ) : (
         <div className="relative overflow-hidden rounded-2xl bg-white" style={{ width: w, height: h }}>

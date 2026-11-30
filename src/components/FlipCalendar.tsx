@@ -5,7 +5,7 @@ import { CalendarSheet } from './CalendarSheet'
 import type { Variant } from './MonthCalendar'
 import { Fa } from './icons'
 
-/** Số trang trong cuốn lịch: 0 = bìa trước, 1–12 = tháng 1–12, 13 = bìa sau */
+/** Số trang trong cuốn lịch: 0 = bìa trước, 1 = giới thiệu, 2–13 = tháng 1–12, 14 = bìa sau */
 type Page = number
 
 /** Trang kế tiếp theo hướng `delta`, null nếu đã ở bìa đầu / bìa cuối */
