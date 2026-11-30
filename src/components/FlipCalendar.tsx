@@ -212,6 +212,9 @@ export function FlipCalendar() {
 
   const next = useCallback(() => goTo(shiftPage(current, 1), 1), [current, goTo])
   const prev = useCallback(() => goTo(shiftPage(current, -1), -1), [current, goTo])
+  /** Nhảy thẳng tới bìa sau / bìa trước (lật một lần, không phải bấm từng trang) */
+  const toBackCover = useCallback(() => goTo(current < PAGE_COUNT - 1 ? PAGE_COUNT - 1 : null, 1), [current, goTo])
+  const toFrontCover = useCallback(() => goTo(current > 0 ? 0 : null, -1), [current, goTo])
 
   // Phím tắt
   useEffect(() => {
@@ -346,6 +349,17 @@ export function FlipCalendar() {
       <div className="flex items-center gap-2 sm:gap-4">
         <button
           type="button"
+          onClick={toFrontCover}
+          disabled={current === 0}
+          aria-label="Về bìa trước"
+          className="flex h-11 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-semibold text-brand-600 shadow-md transition hover:bg-brand-50 active:scale-95 disabled:opacity-40 disabled:hover:bg-white"
+        >
+          <Fa name="angles-left" />
+          <span className="hidden md:inline">Bìa trước</span>
+        </button>
+
+        <button
+          type="button"
           onClick={prev}
           disabled={!canPrev}
           aria-label="Trang trước"
@@ -372,6 +386,17 @@ export function FlipCalendar() {
         >
           <span className="hidden sm:inline">Trang sau</span>
           <span aria-hidden>▶</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={toBackCover}
+          disabled={current === PAGE_COUNT - 1}
+          aria-label="Tới bìa sau"
+          className="flex h-11 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-semibold text-brand-600 shadow-md transition hover:bg-brand-50 active:scale-95 disabled:opacity-40 disabled:hover:bg-white"
+        >
+          <span className="hidden md:inline">Bìa sau</span>
+          <Fa name="angles-right" />
         </button>
       </div>
 

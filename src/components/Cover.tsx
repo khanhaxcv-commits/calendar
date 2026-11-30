@@ -60,25 +60,6 @@ function Photo({ src, w, h, radius = 18 }: { src: string; w: number; h: number; 
   )
 }
 
-/** Dải xanh đậm vát chéo */
-function Ribbon({ children, fontSize, padY = 0.45 }: { children: ReactNode; fontSize: number; padY?: number }) {
-  return (
-    <div className="flex items-stretch" style={{ fontSize }}>
-      <div
-        className="flex items-center font-semibold text-white"
-        style={{
-          background: `linear-gradient(90deg, ${NAVY}, #243b8a)`,
-          clipPath: 'polygon(0.7em 0, 100% 0, calc(100% - 0.7em) 100%, 0 100%)',
-          padding: `${padY}em 1.3em ${padY}em 1.1em`,
-          lineHeight: 1.3,
-        }}
-      >
-        {children}
-      </div>
-    </div>
-  )
-}
-
 function Paragraph({ children, fontSize }: { children: ReactNode; fontSize: number }) {
   return (
     <p className="border-l-[3px] border-brand-500 pl-[0.9em] text-stone-700" style={{ fontSize, lineHeight: 1.55 }}>
@@ -139,12 +120,88 @@ function QuotePill({ fontSize }: { fontSize: number }) {
   )
 }
 
-function Thanks({ fontSize }: { fontSize: number }) {
+/** Bản ngang, mặt trước bìa sau: câu trích + 5 dịch vụ gộp chung một khung */
+function QuoteServicesCard({ size }: { size: number }) {
   return (
-    <div className="flex items-center justify-center gap-[0.7em] font-extrabold" style={{ fontSize, color: NAVY }}>
+    <div
+      className="overflow-hidden rounded-2xl border border-brand-400/40 bg-white"
+      style={{ boxShadow: '0 6px 16px rgba(234,88,12,0.14)' }}
+    >
+      <div
+        className="flex items-center justify-center gap-[0.5em] text-white"
+        style={{ fontSize: 15, padding: '0.7em 1.1em', fontWeight: 600, background: 'linear-gradient(90deg,#f76707,#f97316 55%,#ea580c)' }}
+      >
+        <span className="leading-none" style={{ fontSize: '1.6em' }}>“</span>
+        {COVER_TEXT.back.quote}
+        <span className="leading-none" style={{ fontSize: '1.6em' }}>”</span>
+      </div>
+      <div className="grid grid-cols-5">
+        {SERVICES.map(([icon, a, b], i) => (
+          <div
+            key={icon}
+            className={`flex flex-col items-center text-center ${i < SERVICES.length - 1 ? 'border-r border-brand-400/25' : ''}`}
+            style={{ padding: `${size * 0.16}px 4px ${size * 0.14}px` }}
+          >
+            <span className="flex items-center justify-center text-brand-500" style={{ height: size * 0.36, fontSize: size * 0.34 }}>
+              <Fa name={ServiceIcons[icon]} />
+            </span>
+            <span className="font-bold text-[#b8430f]" style={{ fontSize: size * 0.17, lineHeight: 1.2, marginTop: size * 0.07 }}>
+              {a}
+              <br />
+              {b}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function Thanks({ fontSize, color = NAVY }: { fontSize: number; color?: string }) {
+  return (
+    <div className="flex items-center justify-center gap-[0.7em] font-extrabold" style={{ fontSize, color }}>
       <span className="h-[2px] w-[2.4em] rounded-full bg-brand-500" />
       {COVER_TEXT.back.thanks}
       <span className="h-[2px] w-[2.4em] rounded-full bg-brand-500" />
+    </div>
+  )
+}
+
+/** Khung ảnh đội ngũ + 3 số liệu (kinh nghiệm, khu vực SLA, nhóm thiết bị) — mặt trước bìa sau, bản ngang */
+const STATS: { value: string; unit?: string; label: string }[] = [
+  { value: '10+', unit: 'năm', label: 'Kinh nghiệm từ 2015' },
+  { value: '27', label: 'Khu vực có SLA' },
+  { value: '4', label: 'Nhóm thiết bị cho thuê' },
+]
+
+function TeamStatsCard({ src, w }: { src: string; w: number }) {
+  const inner = w - 10 // trừ viền trắng 5px hai bên
+  return (
+    <div
+      className="flex flex-col overflow-hidden rounded-[18px] border-[5px] border-white bg-white"
+      style={{ width: w, height: '100%', boxShadow: '0 14px 32px rgba(120,60,10,0.22)' }}
+    >
+      <img
+        src={src}
+        alt="Đội ngũ CopiersVN trước văn phòng"
+        draggable={false}
+        className="block select-none"
+        style={{ width: inner, height: inner * (9 / 16), objectFit: 'cover', borderRadius: '13px 13px 0 0', flex: 'none' }}
+      />
+      <div className="grid flex-1 grid-cols-3 py-[16px]">
+        {STATS.map((st, i) => (
+          <div
+            key={st.label}
+            className={`flex flex-col items-center justify-center gap-1.5 px-1 text-center ${i < STATS.length - 1 ? 'border-r border-stone-200' : ''}`}
+          >
+            <div className="leading-none font-extrabold" style={{ color: '#c2570c', fontSize: 30 }}>
+              {st.value}
+              {st.unit && <span className="ml-1.5 text-[15px] font-bold">{st.unit}</span>}
+            </div>
+            <div className="text-[13px] leading-tight font-medium whitespace-nowrap text-stone-600">{st.label}</div>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
@@ -199,22 +256,21 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
         </>
       ) : (
         <>
-          <At x={PAGE_PAD} y={206} style={{ width: 560 }}>
-            <div className="flex flex-col gap-[13px]">
-              <h1 className="leading-none font-extrabold tracking-tight text-brand-500" style={{ fontSize: 46 }}>
-                {t.back.title}
-              </h1>
-              <Ribbon fontSize={16} padY={0.4}>
-                {t.back.ribbon}
-              </Ribbon>
-              <Paragraph fontSize={14.5}>{t.back.body}</Paragraph>
-              <QuotePill fontSize={15} />
-              <ServiceCards size={92} />
-              <Thanks fontSize={22} />
+          {/* Hai cột cùng mép trên (ngang chữ TRI ÂN KHÁCH HÀNG) và cùng đáy; lời cảm ơn ở giữa trang bên dưới */}
+          <At x={PAGE_PAD} y={296} style={{ width: DESIGN.desktop.w - PAGE_PAD * 2 }}>
+            <div className="grid items-stretch" style={{ gridTemplateColumns: `560px ${DESIGN.desktop.w - PAGE_PAD * 2 - 560 - 20}px`, columnGap: 20 }}>
+              <div className="flex flex-col justify-between gap-5">
+                <h1 className="leading-none font-extrabold tracking-tight text-brand-500" style={{ fontSize: 44 }}>
+                  {t.back.title}
+                </h1>
+                <Paragraph fontSize={15.5}>{t.back.body}</Paragraph>
+                <QuoteServicesCard size={100} />
+              </div>
+              <TeamStatsCard src={t.front.photo} w={DESIGN.desktop.w - PAGE_PAD * 2 - 560 - 20} />
             </div>
-          </At>
-          <At x={616} y={282}>
-            <Photo src={t.back.photo} w={DESIGN.desktop.w - PAGE_PAD - 616} h={424} />
+            <div className="mt-[34px]">
+              <Thanks fontSize={22} color="#ea580c" />
+            </div>
           </At>
         </>
       )}

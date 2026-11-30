@@ -109,15 +109,15 @@ export function DesktopFooter() {
       className="absolute inset-x-0 bottom-0 flex h-[80px] items-center justify-center gap-[13px] px-4 text-[13.5px] leading-[1.4] font-medium whitespace-nowrap text-white"
       style={{ background: 'linear-gradient(90deg,#f76707 0%,#f97316 50%,#e8590c 100%)' }}
     >
-      <div className="flex items-center gap-2.5">
-        <PinIcon className="text-[24px] shrink-0" />
-        <span className="text-[15px] font-bold">Địa chỉ:</span>
+      {/* Mã QR: nền trắng + viền trắng để máy quét đọc được trên nền cam */}
+      <div className="shrink-0 rounded-lg bg-white p-1" style={{ width: 68, height: 68 }}>
+        <img src={asset('/brand/qr-code-1.png')} alt="Mã QR CopiersVN" draggable={false} className="block size-full select-none" />
       </div>
       <FooterDivider />
       <ul className="flex flex-col gap-[7px]">
         {BRAND.addresses.map((a) => (
           <li key={a} className="flex items-center gap-[9px]">
-            <span className="size-[5px] shrink-0 rounded-full bg-white" />
+            <PinIcon className="shrink-0 text-[13px]" />
             {a}
           </li>
         ))}
