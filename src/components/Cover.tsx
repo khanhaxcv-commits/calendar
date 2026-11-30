@@ -15,7 +15,7 @@ const COVER_TEXT = {
     photo: '/brand/doi-ngu-cong-ty-cp-copiers-viet-nam.jpg',
     titleLead: 'Về',
     titleMain: 'Copiers Việt Nam',
-    ribbon: 'Có thương hiệu, triệu niềm tin',
+    ribbon: 'Có thương hiệu. Triệu niềm tin',
     body: 'Từ năm 2015, CopiersVN đồng hành cùng doanh nghiệp trong việc lựa chọn, sử dụng và duy trì thiết bị văn phòng. Chúng tôi hướng đến sự ổn định trong vận hành, minh bạch trong giao dịch và trách nhiệm trong từng dịch vụ.',
     products: ['Máy photocopy', 'Máy in', 'Máy scan', 'Máy tính', 'Vật tư, linh kiện'],
   },
@@ -227,13 +227,12 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
             </div>
           </At>
           {/* cột phải bắt đầu dưới cành mai */}
-          <At x={538} y={282} style={{ width: 546 }}>
+          <At x={538} y={296} style={{ width: 546 }}>
             <div className="flex flex-col gap-[15px]">
               <h1 className="leading-none font-extrabold tracking-tight" style={{ fontSize: 44 }}>
                 <span style={{ color: NAVY }}>{t.front.titleLead} </span>
                 <span className="text-brand-500">{t.front.titleMain}</span>
               </h1>
-              <Ribbon fontSize={21}>{t.front.ribbon}</Ribbon>
               <Paragraph fontSize={15.5}>{t.front.body}</Paragraph>
               <ServiceCards size={100} />
               <ProductPill fontSize={14} />
@@ -285,7 +284,6 @@ function MobileCover({ cover }: { cover: 'front' | 'back' }) {
               <span style={{ color: NAVY }}>{t.front.titleLead} </span>
               <span className="text-brand-500">{t.front.titleMain}</span>
             </h1>
-            <Ribbon fontSize={13}>{t.front.ribbon}</Ribbon>
             <Paragraph fontSize={11.5}>{t.front.body}</Paragraph>
             <ServiceCards size={68} />
           </>

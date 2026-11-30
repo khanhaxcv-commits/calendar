@@ -20,9 +20,11 @@ const EN_MONTHS = [
 
 /** Cỡ chữ (px) theo bố cục; tháng 6 hàng dùng cỡ nhỏ hơn để vừa ô. */
 const SIZES = {
-  desktop: { title: 42, en: 24, head: 15, num: 27, lunar: 12.5, holiday: 10 },
-  desktopCompact: { title: 42, en: 24, head: 15, num: 23, lunar: 11.5, holiday: 9.5 },
-  mobile: { title: 30, en: 16, head: 13, num: 22, lunar: 11, holiday: 8.5 },
+  desktop: { title: 34, en: 22, head: 15, num: 30, lunar: 16, holiday: 12 },
+  desktopCompact: { title: 34, en: 22, head: 15, num: 26, lunar: 14, holiday: 11 },
+  // Mặt sau: "ngày | âm" nằm chung một hàng nên chữ nhỏ hơn mặt trước để vừa ô
+  desktopBack: { title: 34, en: 22, head: 15, num: 25, lunar: 12.5, holiday: 10 },
+  mobile: { title: 26, en: 15, head: 13, num: 22, lunar: 11, holiday: 8.5 },
 }
 /** Chiều cao 1 hàng ngày (px) ở bản ngang */
 const ROW_H = 100
@@ -126,16 +128,29 @@ export function MonthCalendar({
 
   return (
     <div className="flex h-full w-full flex-col select-none">
-      <div className={`flex items-baseline px-1 ${desktop ? 'gap-5 pb-4' : 'gap-3 pb-3'}`}>
+      {/* Tiêu đề tháng: nhãn cam vát nghiêng + nhãn tiếng Anh nền đào nhạt (chữ vẫn đứng thẳng) */}
+      <div className={`flex items-center px-1 ${desktop ? 'gap-4 pb-2.5' : 'gap-3 pb-3'}`}>
         <h2
-          className="leading-none font-extrabold tracking-tight whitespace-nowrap text-brand-500"
-          style={{ fontSize: size.title }}
+          className="relative leading-none font-extrabold tracking-tight whitespace-nowrap text-white"
+          style={{ fontSize: size.title, padding: `${size.title * 0.3}px ${size.title * 0.75}px` }}
         >
-          Tháng {String(month).padStart(2, '0')}/{year}
+          <span
+            className="absolute inset-0 -skew-x-[12deg] rounded-[0.35em]"
+            style={{ background: 'linear-gradient(180deg,#ff8a3d 0%,#f97316 55%,#ea580c 100%)', boxShadow: '0 4px 10px rgba(234,88,12,0.28)' }}
+          />
+          <span className="relative">
+            Tháng {String(month).padStart(2, '0')}/{year}
+          </span>
         </h2>
-        <span className="w-px self-stretch bg-stone-300" />
-        <span className="leading-none font-semibold whitespace-nowrap text-stone-500" style={{ fontSize: size.en }}>
-          {EN_MONTHS[month - 1]} {year}
+        <span className="w-[3px] self-stretch rotate-[16deg] rounded-full bg-brand-500/80" style={{ margin: '4px 0' }} />
+        <span className="relative leading-none font-semibold whitespace-nowrap text-stone-800" style={{ fontSize: size.en, padding: `${size.en * 0.3}px ${size.en * 1.1}px ${size.en * 0.3}px ${size.en * 0.8}px` }}>
+          <span
+            className="absolute inset-0 -skew-x-[12deg] rounded-[0.35em]"
+            style={{ background: 'linear-gradient(90deg,#fdba74 0%,#fed7aa 40%,#ffe6cc 100%)', boxShadow: 'inset 0 0 0 1px rgba(249,115,22,0.35), 0 3px 8px rgba(234,88,12,0.14)' }}
+          />
+          <span className="relative">
+            {EN_MONTHS[month - 1]} {year}
+          </span>
         </span>
       </div>
 
@@ -165,7 +180,7 @@ export function MonthCalendar({
         >
           {data.weeks.flat().map((cell, i) => (
             side === 'back' ? (
-              <NoteCell key={i} cell={cell} col={i % 7} size={size} />
+              <NoteCell key={i} cell={cell} col={i % 7} size={desktop ? SIZES.desktopBack : size} />
             ) : (
               <Cell key={i} cell={cell} col={i % 7} size={size} />
             )

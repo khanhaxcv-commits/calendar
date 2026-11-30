@@ -103,6 +103,16 @@ function FooterDivider() {
   return <span className="h-11 w-px shrink-0 bg-white/60" />
 }
 
+/** Biểu tượng mã số thuế (tờ giấy có dòng kẻ), cùng nét với các icon footer */
+function TaxIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="12" cy="12" r="10.5" />
+      <path d="M8.5 7.5h7v9h-7zM10.3 10.5h3.4M10.3 13.5h3.4" />
+    </svg>
+  )
+}
+
 export function DesktopFooter() {
   const [hoursDays, hoursTime] = BRAND.hours.split(': ')
   return (
@@ -124,9 +134,17 @@ export function DesktopFooter() {
         ))}
       </ul>
       <FooterDivider />
-      <div className="flex items-center gap-2 text-[14.5px] font-semibold">
-        <GlobeIcon className="size-6 shrink-0" />
-        {BRAND.website}
+      <div className="flex flex-col">
+        <span className="flex items-center gap-2 font-semibold">
+          <GlobeIcon className="size-[17px] shrink-0" />
+          {BRAND.website}
+        </span>
+        <span className="flex items-center gap-2">
+          <TaxIcon className="size-[17px] shrink-0" />
+          <span>
+            MST: <b className="font-semibold">{BRAND.taxCode}</b>
+          </span>
+        </span>
       </div>
       <FooterDivider />
       <div className="flex flex-col">
