@@ -1,5 +1,6 @@
 import { DESIGN, PAGE_PAD } from '../lib/design'
 import { DesktopBackground, DesktopFooter, DesktopHeader } from './SheetParts'
+import { asset } from '../lib/asset'
 
 /**
  * Mặt sau của bìa trước (bản ngang): giữ header + footer, phần thân là bộ ảnh hoạt động xếp lệch
@@ -12,7 +13,7 @@ interface Tile {
   ratio: number
 }
 
-const BASE = '/gallery/web'
+const BASE = asset('/gallery/web')
 /** Mỗi cột có độ rộng riêng (fr = độ rộng ảnh khi vừa đúng chiều cao thân trang), ảnh xếp chồng theo tỉ lệ gốc. */
 type Column = { fr: number; tiles: Tile[] }
 const COLUMNS_A: Column[] = [

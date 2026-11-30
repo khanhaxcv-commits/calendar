@@ -6,6 +6,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { DESIGN, PAGE_PAD } from '../lib/design'
 import { BRAND } from '../brand'
 import { ClockIcon, GlobeIcon, MailIcon, PhoneIcon, PinIcon, TaxIcon } from './icons'
+import { asset } from '../lib/asset'
 
 export const NAVY = '#1c2d6b'
 
@@ -87,7 +88,7 @@ export function DesktopHeader() {
       <CompanyCentered />
       <div className="flex justify-end">
         <img
-          src="/covers/bold-orange-2027-with-swooshes.png"
+          src={asset('/covers/bold-orange-2027-with-swooshes.png')}
           alt="2027"
           draggable={false}
           style={{ height: 90, width: 'auto' }}

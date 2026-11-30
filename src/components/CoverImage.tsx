@@ -1,6 +1,7 @@
 import { DESIGN, PAGE_PAD } from '../lib/design'
 import type { Variant } from './MonthCalendar'
 import { At, DesktopFooter, Logo } from './SheetParts'
+import { asset } from '../lib/asset'
 
 /**
  * Mặt trước của bìa trước: ảnh chào năm mới (public/covers/ricoh-print-enhanced.png) + logo ở khoảng trắng phía trên
@@ -12,7 +13,7 @@ export function CoverImage({ variant }: { variant: Variant }) {
   return (
     <div className="relative overflow-hidden rounded-2xl" style={{ width: w, height: h, background: '#fcfbfc' }}>
       <img
-        src="/covers/ricoh-print-enhanced.png"
+        src={asset('/covers/ricoh-print-enhanced.png')}
         alt="Chúc mừng năm mới 2027 — giải pháp thiết bị văn phòng"
         draggable={false}
         className="absolute top-0 left-0 w-full"

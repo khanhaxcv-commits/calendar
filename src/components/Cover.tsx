@@ -9,11 +9,12 @@ import { AwardIcon, Fa } from './icons'
 import type { Variant } from './MonthCalendar'
 import { Artwork } from '../template/Artwork'
 import { At, DesktopBackground, DesktopFooter, DesktopHeader, NAVY } from './SheetParts'
+import { asset } from '../lib/asset'
 
 /** Nội dung chữ trên 2 trang bìa */
 const COVER_TEXT = {
   front: {
-    photo: '/brand/doi-ngu-cong-ty-cp-copiers-viet-nam.jpg',
+    photo: asset('/brand/doi-ngu-cong-ty-cp-copiers-viet-nam.jpg'),
     titleLead: 'Về',
     titleMain: 'Copiers Việt Nam',
     ribbon: 'Có thương hiệu. Triệu niềm tin',
@@ -21,7 +22,7 @@ const COVER_TEXT = {
     products: ['Máy photocopy', 'Máy in', 'Máy scan', 'Máy tính', 'Vật tư, linh kiện'],
   },
   back: {
-    photo: '/covers/anh-tri-an.jpg',
+    photo: asset('/covers/anh-tri-an.jpg'),
     title: 'TRI ÂN KHÁCH HÀNG',
     ribbon: 'Chân thành cảm ơn Quý khách đã tin tưởng đồng hành cùng CopiersVN',
     body: 'Từ năm 2015 đến nay, sự tin tưởng của Quý khách chính là động lực để CopiersVN không ngừng hoàn thiện dịch vụ bán, cho thuê, sửa chữa, bảo trì và tư vấn thiết bị văn phòng. Chúng tôi trân trọng từng cơ hội được đồng hành cùng doanh nghiệp trên hành trình vận hành hiệu quả, ổn định và tiết kiệm chi phí.',

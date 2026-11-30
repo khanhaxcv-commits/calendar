@@ -1,3 +1,5 @@
+import { asset } from './asset'
+
 /**
  * 12 máy photocopy trong public/copiersvn-products, mỗi tháng một máy (tháng 1 → phần tử đầu tiên).
  * Tên sản phẩm lấy từ tên file (bỏ phần đuôi).
@@ -38,6 +40,6 @@ export function productForMonth(month: number): { name: string; src: string } {
   const p = PRODUCTS[(month - 1 + PRODUCTS.length) % PRODUCTS.length]
   return {
     name: p.file.replace(/\.[^.]+$/, ''),
-    src: `/copiersvn-products/${encodeURIComponent(p.file)}`,
+    src: asset(`/copiersvn-products/${encodeURIComponent(p.file)}`),
   }
 }
