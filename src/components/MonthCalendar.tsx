@@ -22,8 +22,6 @@ const EN_MONTHS = [
 const SIZES = {
   desktop: { title: 34, en: 22, head: 15, num: 30, lunar: 16, holiday: 12 },
   desktopCompact: { title: 34, en: 22, head: 15, num: 26, lunar: 14, holiday: 11 },
-  // Mặt sau: "ngày | âm" nằm chung một hàng nên chữ nhỏ hơn mặt trước để vừa ô
-  desktopBack: { title: 34, en: 22, head: 15, num: 25, lunar: 12.5, holiday: 10 },
   mobile: { title: 26, en: 15, head: 13, num: 22, lunar: 11, holiday: 8.5 },
 }
 /** Chiều cao 1 hàng ngày (px) ở bản ngang */
@@ -88,15 +86,13 @@ function NoteCell({ cell, col, size }: { cell: DayCell; col: number; size: Size 
   const red = cell.isSunday || cell.isDayOff
   const lunarFirst = cell.lunar.day === 1
   return (
-    <div className={`relative flex min-h-0 flex-col items-center overflow-hidden border-b border-stone-200 px-1.5 pt-[7%] ${border}`}>
-      <div className="flex items-center gap-1.5 leading-none whitespace-nowrap">
-        <span className={`font-bold ${red ? 'text-sun-500' : 'text-stone-900'}`} style={{ fontSize: size.num * 0.86 }}>
+    <div className={`relative flex min-h-0 flex-col items-center overflow-hidden border-b border-stone-200 px-0.5 pt-[7%] ${border}`}>
+      <div className="flex items-center gap-1 leading-none whitespace-nowrap">
+        <span className={`font-bold ${red ? 'text-sun-500' : 'text-stone-900'}`} style={{ fontSize: size.num }}>
           {cell.day}
         </span>
-        <span className="text-stone-300" style={{ fontSize: size.lunar * 1.1 }}>
-          |
-        </span>
-        <span className={lunarFirst ? 'font-semibold text-brand-600' : 'text-stone-600'} style={{ fontSize: size.lunar }}>
+        <span className="w-px bg-stone-300" style={{ height: size.lunar * 1.2 }} />
+        <span className={lunarFirst ? 'font-semibold text-brand-600' : 'text-stone-600'} style={{ fontSize: size.lunar - 1 }}>
           {formatLunar(cell.lunar)}
         </span>
       </div>
@@ -180,7 +176,7 @@ export function MonthCalendar({
         >
           {data.weeks.flat().map((cell, i) => (
             side === 'back' ? (
-              <NoteCell key={i} cell={cell} col={i % 7} size={desktop ? SIZES.desktopBack : size} />
+              <NoteCell key={i} cell={cell} col={i % 7} size={size} />
             ) : (
               <Cell key={i} cell={cell} col={i % 7} size={size} />
             )
