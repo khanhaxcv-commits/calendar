@@ -139,7 +139,7 @@ export function MonthCalendar({
             style={{ background: 'linear-gradient(180deg,#ff8a3d 0%,#f97316 55%,#ea580c 100%)', boxShadow: '0 4px 10px rgba(234,88,12,0.28)' }}
           />
           <span className="relative">
-            Tháng {String(month).padStart(2, '0')}/{year}
+            Tháng {String(month).padStart(2, '0')} / {year}
           </span>
         </h2>
         <span className="w-[3px] self-stretch rotate-[16deg] rounded-full bg-brand-500/80" style={{ margin: '4px 0' }} />
