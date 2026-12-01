@@ -32,7 +32,7 @@ export const PRODUCTS: Product[] = [
   // Tháng 11
   { file: "Máy siêu tốc Riso ComColor 7150.jpg" },
   // Tháng 12
-  { file: "Máy siêu tốc Riso SF5130.jpg" },
+  { file: "Máy siêu tốc Riso SF5130.png" },
 ]
 
 /** Sản phẩm của một tháng (1–12) */
