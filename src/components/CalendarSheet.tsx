@@ -37,11 +37,11 @@ export const CalendarSheet = memo(function CalendarSheet({
           side === 'back' && variant === 'desktop' ? <CoverBack layout="b" /> : <CoverImage variant={variant} />
         ) : side === 'back' ? (
           info.cover === 'intro' && variant === 'desktop' ? (
-            // Mặt sau trang giới thiệu: bộ ảnh hoạt động (kiểu A)
-            <CoverBack />
+            // Mặt sau trang giới thiệu: ảnh đội ngũ (du lịch, liên hoan)
+            <CoverBack layout="team" />
           ) : info.cover === 'back' && variant === 'desktop' ? (
-            // Mặt sau bìa sau: giống mặt sau bìa trước (bộ ảnh hoạt động kiểu B)
-            <CoverBack layout="b" />
+            // Mặt sau bìa sau: bộ ảnh tri ân (public/gallery/tri-an-mat-sau)
+            <CoverBack layout="tri-an" />
           ) : (
             // Các mặt sau còn lại: giấy trắng trơn
             <div className="rounded-2xl bg-white" style={{ width: w, height: h }} />

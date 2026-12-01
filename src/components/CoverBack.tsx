@@ -11,30 +11,32 @@ interface Tile {
   alt: string
   /** tỉ lệ rộng/cao THẬT của ảnh — ô luôn giữ đúng tỉ lệ này nên ảnh không bị cắt hay méo */
   ratio: number
+  /** canh ảnh trong ô (mặc định giữa) — dùng khi ảnh có mép thừa cần bỏ */
+  pos?: string
 }
 
-const BASE = asset('/gallery/web')
+const BASE = asset('/gallery')
 /** Mỗi cột: các ảnh xếp chồng theo tỉ lệ gốc; độ rộng cột được tính tự động (layoutGrid) */
 type Column = { tiles: Tile[] }
 const COLUMNS_A: Column[] = [
   {
     tiles: [
-      { src: 'dji-0811', alt: 'Kho máy photocopy', ratio: 1500 / 844 },
-      { src: 'dji-0814', alt: 'Bốc xếp máy lên xe', ratio: 1500 / 844 },
+      { src: 'web/dji-0811', alt: 'Kho máy photocopy', ratio: 1500 / 844 },
+      { src: 'web/dji-0814', alt: 'Bốc xếp máy lên xe', ratio: 1500 / 844 },
     ],
   },
   {
     tiles: [
-      { src: 'xe-giao-hang', alt: 'Xe giao hàng CopiersVN', ratio: 1448 / 1086 },
-      { src: 'dji-1021', alt: 'Kỹ thuật viên bảo trì máy', ratio: 1500 / 844 },
-      { src: 'ky-thuat', alt: 'Kỹ thuật viên hướng dẫn khách hàng', ratio: 1500 / 844 },
+      { src: 'web/xe-giao-hang', alt: 'Xe giao hàng CopiersVN', ratio: 1448 / 1086 },
+      { src: 'web/dji-1021', alt: 'Kỹ thuật viên bảo trì máy', ratio: 1500 / 844 },
+      { src: 'web/ky-thuat', alt: 'Kỹ thuật viên hướng dẫn khách hàng', ratio: 1500 / 844 },
     ],
   },
   {
     tiles: [
-      { src: 'giao-may', alt: 'Giao máy tận nơi', ratio: 1086 / 1448 },
-      { src: 'xe-mo-cua', alt: 'Xe CopiersVN mở cửa sau', ratio: 1448 / 1086 },
-      { src: 'khach-hang', alt: 'Kỹ thuật viên thao tác trên màn hình máy', ratio: 1500 / 844 },
+      { src: 'web/giao-may', alt: 'Giao máy tận nơi', ratio: 1086 / 1448 },
+      { src: 'web/xe-mo-cua', alt: 'Xe CopiersVN mở cửa sau', ratio: 1448 / 1086 },
+      { src: 'web/khach-hang', alt: 'Kỹ thuật viên thao tác trên màn hình máy', ratio: 1500 / 844 },
     ],
   },
 ]
@@ -43,22 +45,87 @@ const COLUMNS_A: Column[] = [
 const COLUMNS_B: Column[] = [
   {
     tiles: [
-      { src: 'khach-hang', alt: 'Kỹ thuật viên thao tác trên màn hình máy', ratio: 1500 / 844 },
-      { src: 'xe-mo-cua', alt: 'Xe CopiersVN mở cửa sau', ratio: 1448 / 1086 },
-      { src: 'giao-may', alt: 'Giao máy tận nơi', ratio: 1086 / 1448 },
+      { src: 'web/khach-hang', alt: 'Kỹ thuật viên thao tác trên màn hình máy', ratio: 1500 / 844 },
+      { src: 'web/xe-mo-cua', alt: 'Xe CopiersVN mở cửa sau', ratio: 1448 / 1086 },
+      { src: 'web/giao-may', alt: 'Giao máy tận nơi', ratio: 1086 / 1448 },
     ],
   },
   {
     tiles: [
-      { src: 'ky-thuat', alt: 'Kỹ thuật viên hướng dẫn khách hàng', ratio: 1500 / 844 },
-      { src: 'dji-1021', alt: 'Kỹ thuật viên bảo trì máy', ratio: 1500 / 844 },
-      { src: 'xe-giao-hang', alt: 'Xe giao hàng CopiersVN', ratio: 1448 / 1086 },
+      { src: 'web/ky-thuat', alt: 'Kỹ thuật viên hướng dẫn khách hàng', ratio: 1500 / 844 },
+      { src: 'web/dji-1021', alt: 'Kỹ thuật viên bảo trì máy', ratio: 1500 / 844 },
+      { src: 'web/xe-giao-hang', alt: 'Xe giao hàng CopiersVN', ratio: 1448 / 1086 },
     ],
   },
   {
     tiles: [
-      { src: 'dji-0814', alt: 'Bốc xếp máy lên xe', ratio: 1500 / 844 },
-      { src: 'dji-0811', alt: 'Kho máy photocopy', ratio: 1500 / 844 },
+      { src: 'web/dji-0814', alt: 'Bốc xếp máy lên xe', ratio: 1500 / 844 },
+      { src: 'web/dji-0811', alt: 'Kho máy photocopy', ratio: 1500 / 844 },
+    ],
+  },
+]
+
+/**
+ * Mặt sau trang giới thiệu: ảnh đội ngũ (public/gallery/team, bản nén ở team/web).
+ * Cột giữa rộng: ảnh cả đoàn + xưởng kỹ thuật; 2 cột hai bên: các ảnh nhỏ (kích thước cột tự tính).
+ * Cách chia cột được chọn để lưới cao vừa khít khoảng trống giữa header và footer.
+ */
+const COLUMNS_TEAM: Column[] = [
+  {
+    tiles: [
+      { src: 'team/web/karaoke', alt: 'Liên hoan văn nghệ', ratio: 439 / 502 },
+      { src: 'team/web/bien-1', alt: 'Kỷ niệm bên biển', ratio: 395 / 413 },
+      { src: 'team/web/bien-2', alt: 'Kỷ niệm bên biển', ratio: 393 / 478 },
+      { src: 'team/web/tam-bien', alt: 'Tắm biển', ratio: 621 / 370 },
+    ],
+  },
+  {
+    tiles: [
+      { src: 'team/web/doan-du-lich', alt: 'Cả đoàn du lịch', ratio: 1188 / 409 },
+      { src: 'team/web/xuong-ky-thuat', alt: 'Đội ngũ tại xưởng kỹ thuật', ratio: 655 / 407 },
+    ],
+  },
+  {
+    // ảnh trên cùng là tiệc tối (nửa trên là trời + nhà) vì cành mai + đèn lồng của header phủ lên góc này
+    tiles: [
+      { src: 'team/web/tiec-toi', alt: 'Tiệc tối cả đoàn', ratio: 1266 / 684 },
+      { src: 'team/web/dao-phu-quy', alt: 'Cột mốc đảo Phú Quý', ratio: 618 / 533 },
+      // ảnh gốc có dải đen 13px ở mép phải → ô theo phần ảnh thật (392 px), canh trái để bỏ dải đen
+      { src: 'team/web/chup-anh-bien', alt: 'Chụp ảnh bên bờ biển', ratio: 392 / 219, pos: 'left center' },
+    ],
+  },
+]
+
+/**
+ * Mặt sau bìa sau (tri ân): public/gallery/tri-an-mat-sau (bản nén ở tri-an-mat-sau/web).
+ * 4 cột: 3 cột hẹp + 1 cột rộng (bốc xếp máy + xưởng kỹ thuật); kích thước cột tự tính để vừa khít thân trang.
+ */
+const COLUMNS_TRI_AN_SAU: Column[] = [
+  {
+    tiles: [
+      { src: 'tri-an-mat-sau/web/cheo-sup', alt: 'Chèo SUP trên hồ', ratio: 960 / 1280 },
+      { src: 'tri-an-mat-sau/web/cuoi-ngua', alt: 'Cưỡi ngựa dã ngoại', ratio: 1276 / 956 },
+      { src: 'tri-an-mat-sau/web/karaoke', alt: 'Liên hoan văn nghệ', ratio: 439 / 502 },
+    ],
+  },
+  {
+    tiles: [
+      { src: 'tri-an-mat-sau/web/boc-xep-may', alt: 'Bốc xếp máy lên xe giao hàng', ratio: 1920 / 1080 },
+      { src: 'tri-an-mat-sau/web/xuong-ky-thuat', alt: 'Đội ngũ tại xưởng kỹ thuật', ratio: 655 / 407 },
+    ],
+  },
+  {
+    tiles: [
+      { src: 'tri-an-mat-sau/web/van-phong', alt: 'Văn phòng CopiersVN', ratio: 960 / 1280 },
+      { src: 'tri-an-mat-sau/web/kiem-tra-may', alt: 'Kiểm tra máy trước khi giao', ratio: 1080 / 1920 },
+    ],
+  },
+  {
+    // ảnh trên cùng có nhiều trời (cành mai + đèn lồng của header phủ lên góc này)
+    tiles: [
+      { src: 'tri-an-mat-sau/web/sup-ca-nhom', alt: 'Cả nhóm chèo SUP', ratio: 960 / 1280 },
+      { src: 'tri-an-mat-sau/web/chuan-bi-sup', alt: 'Chuẩn bị ván SUP', ratio: 960 / 1280 },
+      { src: 'tri-an-mat-sau/web/sua-may', alt: 'Kỹ thuật viên sửa máy', ratio: 1920 / 1080 },
     ],
   },
 ]
@@ -104,7 +171,7 @@ export function PhotoGrid({ columns, width, gap = GAP }: { columns: Column[]; wi
                 boxShadow: '0 6px 16px rgba(120,60,10,0.18)',
               }}
             >
-              <img src={`${BASE}/${t.src}.jpg`} alt={t.alt} draggable={false} className="block size-full rounded-[9px] object-cover" />
+              <img src={`${BASE}/${t.src}.jpg`} alt={t.alt} draggable={false} className="block size-full rounded-[9px] object-cover" style={t.pos ? { objectPosition: t.pos } : undefined} />
             </div>
           ))}
         </div>
@@ -113,16 +180,81 @@ export function PhotoGrid({ columns, width, gap = GAP }: { columns: Column[]; wi
   )
 }
 
-/** Bìa sau (Tri ân): 2 cột ảnh lớn — kho máy + bốc xếp | xe giao hàng + bảo trì + hướng dẫn khách */
-export const THANKS_COLUMNS: Column[] = [COLUMNS_A[0], COLUMNS_A[1]]
+/** Một ô ảnh: rộng `w` (gồm viền), cao theo đúng tỉ lệ ảnh */
+function PhotoTile({ src, alt, w, ratio, pos }: { src: string; alt: string; w: number; ratio: number; pos?: string }) {
+  return (
+    <div
+      className="box-border shrink-0 overflow-hidden rounded-[14px] bg-white"
+      style={{ width: w, height: tileH(w, ratio), border: `${BORDER}px solid #fff`, boxShadow: '0 6px 16px rgba(120,60,10,0.18)' }}
+    >
+      <img src={src} alt={alt} draggable={false} className="block size-full rounded-[9px] object-cover" style={pos ? { objectPosition: pos } : undefined} />
+    </div>
+  )
+}
+const tileH = (w: number, ratio: number) => (w - 2 * BORDER) / ratio + 2 * BORDER
+
+/**
+ * Bìa sau (Tri ân), mặt trước: ảnh đội ngũ to ở đầu + 4 ảnh dọc (public/gallery/tri-an-mat-truoc/web).
+ *  ┌──────────────┬─────┐
+ *  │  đội ngũ     │ c   │
+ *  ├──────┬───────┤     │
+ *  │  a   │  b    ├─────┤
+ *  │      │       │ d   │
+ *  └──────┴───────┴─────┘
+ * Bề ngang 2 khối (W1 | W2) được tính để hai bên cao bằng nhau; mọi ảnh giữ đúng tỉ lệ gốc.
+ */
+const TRI_AN_DIR = asset('/gallery/tri-an-mat-truoc/web')
+const TRI_AN = {
+  team: { src: asset('/brand/doi-ngu-cong-ty-cp-copiers-viet-nam.jpg'), alt: 'Đội ngũ Công ty CP Copiers Việt Nam', ratio: 2048 / 1152 },
+  a: { src: `${TRI_AN_DIR}/gap-go-khach-hang.jpg`, alt: 'Gặp gỡ khách hàng', ratio: 960 / 1280 },
+  b: { src: `${TRI_AN_DIR}/huong-dan-khach-hang.jpg`, alt: 'Hướng dẫn khách hàng sử dụng máy', ratio: 960 / 1280 },
+  c: { src: `${TRI_AN_DIR}/trao-doi-ky-thuat.jpg`, alt: 'Trao đổi kỹ thuật tại xưởng', ratio: 960 / 1280 },
+  d: { src: `${TRI_AN_DIR}/kiem-tra-may.jpg`, alt: 'Kiểm tra máy trước khi giao', ratio: 1080 / 1920 },
+}
+
+export function triAnLayout(width: number, gap = 10) {
+  const { team, a, c, d } = TRI_AN
+  const left = (w1: number) => tileH(w1, team.ratio) + gap + tileH((w1 - gap) / 2, a.ratio)
+  const right = (w1: number) => {
+    const w2 = width - gap - w1
+    return tileH(w2, c.ratio) + gap + tileH(w2, d.ratio)
+  }
+  // left − right tuyến tính theo w1 → giải từ 2 điểm
+  const f = (w1: number) => left(w1) - right(w1)
+  const x0 = width * 0.5
+  const x1 = width * 0.8
+  const w1 = x0 - (f(x0) * (x1 - x0)) / (f(x1) - f(x0))
+  return { w1, w2: width - gap - w1, H: left(w1) }
+}
+
+export function TriAnPhotos({ width, gap = 10 }: { width: number; gap?: number }) {
+  const { team, a, b, c, d } = TRI_AN
+  const { w1, w2, H } = triAnLayout(width, gap)
+  const half = (w1 - gap) / 2
+  return (
+    <div className="flex" style={{ width, height: H, gap }}>
+      <div className="flex shrink-0 flex-col" style={{ width: w1, gap }}>
+        <PhotoTile {...team} w={w1} />
+        <div className="flex" style={{ gap }}>
+          <PhotoTile {...a} w={half} />
+          <PhotoTile {...b} w={half} />
+        </div>
+      </div>
+      <div className="flex shrink-0 flex-col" style={{ width: w2, gap }}>
+        <PhotoTile {...c} w={w2} />
+        <PhotoTile {...d} w={w2} />
+      </div>
+    </div>
+  )
+}
 
 /** Chiều cao lưới ảnh khi rộng `width` */
 export function photoGridHeight(columns: Column[], width: number, gap = GAP) {
   return layoutGrid(columns, width, gap).H
 }
 
-export function CoverBack({ layout = 'a' }: { layout?: 'a' | 'b' }) {
-  const COLUMNS = layout === 'b' ? COLUMNS_B : COLUMNS_A
+export function CoverBack({ layout = 'a' }: { layout?: 'a' | 'b' | 'team' | 'tri-an' }) {
+  const COLUMNS = { a: COLUMNS_A, b: COLUMNS_B, team: COLUMNS_TEAM, 'tri-an': COLUMNS_TRI_AN_SAU }[layout]
   const { w, h } = DESIGN.desktop
   const gridW = w - PAGE_PAD * 2
   const H = photoGridHeight(COLUMNS, gridW)

@@ -10,7 +10,7 @@ import type { Variant } from './MonthCalendar'
 import { Artwork } from '../template/Artwork'
 import { At, DesktopBackground, DesktopFooter, DesktopHeader, NAVY } from './SheetParts'
 import { asset } from '../lib/asset'
-import { PhotoGrid, THANKS_COLUMNS } from './CoverBack'
+import { TriAnPhotos } from './CoverBack'
 
 /** Nội dung chữ trên 2 trang bìa */
 const COVER_TEXT = {
@@ -35,13 +35,10 @@ const COVER_TEXT = {
 /** Khoảng trống thân trang (bản ngang): dưới header, trên footer (footer bắt đầu ở y = 769) */
 const BODY_TOP = 144
 const BODY_BOTTOM = 769
-/**
- * Bìa sau: cột chữ | cột lưới ảnh. Lưới ảnh giữ đúng tỉ lệ nên chiều cao tỉ lệ với bề ngang;
- * cột ảnh rộng hơn một chút để cao bằng cột chữ (tiêu đề + đoạn văn + dịch vụ + sản phẩm).
- */
+/** Bìa sau: cột chữ | cột ảnh, chia đôi 50/50; cột chữ giãn khoảng cách để cao bằng cột ảnh */
 const COL_GAP = 20
-const LEFT_W = 520
-const RIGHT_W = DESIGN.desktop.w - PAGE_PAD * 2 - COL_GAP - LEFT_W
+const LEFT_W = (DESIGN.desktop.w - PAGE_PAD * 2 - COL_GAP) / 2
+const RIGHT_W = LEFT_W
 
 /* ---------- Biểu tượng dịch vụ (Font Awesome Pro) ---------- */
 const ServiceIcons = {
@@ -237,7 +234,7 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
             style={{ width: DESIGN.desktop.w - PAGE_PAD * 2, height: BODY_BOTTOM - BODY_TOP, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}
           >
             <div className="grid items-stretch" style={{ gridTemplateColumns: `${LEFT_W}px ${RIGHT_W}px`, columnGap: COL_GAP }}>
-              <div className="flex flex-col justify-between gap-2.5">
+              <div className="flex flex-col justify-between gap-5">
                 <h1 className="leading-none font-extrabold tracking-tight text-brand-500" style={{ fontSize: 44 }}>
                   {t.back.title}
                 </h1>
@@ -245,9 +242,9 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
                 <QuoteServicesCard size={100} />
                 <ProductPill fontSize={14} />
               </div>
-              {/* Cột phải: lưới ảnh hoạt động (giữ đúng tỉ lệ ảnh gốc) */}
+              {/* Cột phải: ảnh đội ngũ + 4 ảnh tri ân (giữ đúng tỉ lệ ảnh gốc) */}
               <div className="flex items-start">
-                <PhotoGrid columns={THANKS_COLUMNS} width={RIGHT_W} gap={10} />
+                <TriAnPhotos width={RIGHT_W} />
               </div>
             </div>
             <div className="mt-[34px]">
