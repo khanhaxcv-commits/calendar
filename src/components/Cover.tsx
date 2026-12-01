@@ -23,7 +23,7 @@ const COVER_TEXT = {
   },
   back: {
     photo: asset('/covers/anh-tri-an.jpg'),
-    title: 'TRI ÂN KHÁCH HÀNG',
+    title: 'Tri ân khách hàng',
     ribbon: 'Chân thành cảm ơn Quý khách đã tin tưởng đồng hành cùng CopiersVN',
     body: 'Từ năm 2015 đến nay, sự tin tưởng của Quý khách chính là động lực để CopiersVN không ngừng hoàn thiện dịch vụ bán, cho thuê, sửa chữa, bảo trì và tư vấn thiết bị văn phòng. Chúng tôi trân trọng từng cơ hội được đồng hành cùng doanh nghiệp trên hành trình vận hành hiệu quả, ổn định và tiết kiệm chi phí.',
     quote: 'Sự hài lòng của Quý khách là giá trị bền vững của CopiersVN.',
@@ -256,7 +256,7 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
         </>
       ) : (
         <>
-          {/* Hai cột cùng mép trên (ngang chữ TRI ÂN KHÁCH HÀNG) và cùng đáy; lời cảm ơn ở giữa trang bên dưới */}
+          {/* Hai cột cùng mép trên (ngang tiêu đề Tri ân khách hàng) và cùng đáy; lời cảm ơn ở giữa trang bên dưới */}
           <At x={PAGE_PAD} y={296} style={{ width: DESIGN.desktop.w - PAGE_PAD * 2 }}>
             <div className="grid items-stretch" style={{ gridTemplateColumns: `560px ${DESIGN.desktop.w - PAGE_PAD * 2 - 560 - 20}px`, columnGap: 20 }}>
               <div className="flex flex-col justify-between gap-5">

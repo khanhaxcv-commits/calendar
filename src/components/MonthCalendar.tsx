@@ -23,7 +23,7 @@ const SIZES = {
   desktop: { title: 34, en: 22, head: 18, num: 30, lunar: 16, holiday: 12 },
   desktopCompact: { title: 34, en: 22, head: 18, num: 26, lunar: 14, holiday: 11 },
   // Mặt sau: "ngày | âm" chung một hàng nên chữ nhỏ hơn mặt trước
-  desktopBack: { title: 34, en: 22, head: 18, num: 26, lunar: 13, holiday: 10 },
+  desktopBack: { title: 34, en: 22, head: 18, num: 26, lunar: 13, holiday: 11.5 },
   mobile: { title: 26, en: 15, head: 13, num: 22, lunar: 11, holiday: 8.5 },
 }
 /** Chiều cao 1 hàng ngày (px) ở bản ngang */
@@ -79,7 +79,7 @@ function Cell({ cell, col, size }: { cell: DayCell; col: number; size: Size }) {
 }
 
 /**
- * Ô ngày mặt sau: "số ngày | ngày âm" trên một hàng (không ghi ngày lễ), rồi 2 dòng kẻ để ghi chú.
+ * Ô ngày có dòng kẻ: "số ngày | ngày âm" trên một hàng, rồi 2 dòng kẻ để ghi chú; ngày lễ thì ghi tên ngày lễ thay cho dòng kẻ.
  * Ngày của tháng liền kề để trống cho gọn.
  */
 function NoteCell({ cell, col, size }: { cell: DayCell; col: number; size: Size }) {
@@ -87,6 +87,7 @@ function NoteCell({ cell, col, size }: { cell: DayCell; col: number; size: Size 
   if (cell.outside) return <div className={`border-b border-stone-200 ${border}`} />
   const red = cell.isSunday || cell.isDayOff
   const lunarFirst = cell.lunar.day === 1
+  const holiday = cell.holidays[0]
   return (
     <div className={`relative flex min-h-0 flex-col items-center overflow-hidden border-b border-stone-200 px-0.5 pt-[7%] ${border}`}>
       <div className="flex items-center gap-1 leading-none whitespace-nowrap">
@@ -98,9 +99,23 @@ function NoteCell({ cell, col, size }: { cell: DayCell; col: number; size: Size 
           {formatLunar(cell.lunar)}
         </span>
       </div>
-      {/* 2 dòng kẻ ghi chú */}
-      <div className="absolute inset-x-2.5 bottom-[40%] border-b border-stone-300" />
-      <div className="absolute inset-x-2.5 bottom-[19%] border-b border-stone-300" />
+      {holiday ? (
+        /* Ngày lễ: thay 2 dòng kẻ bằng tên ngày lễ (cùng màu với mặt có ghi ngày lễ) */
+        <div className="absolute inset-x-1 top-[44%] bottom-[6%] flex items-start justify-center text-center">
+          <span
+            className={`leading-[1.15] font-semibold ${holiday.dayOff ? 'text-sun-600' : 'text-brand-600'}`}
+            style={{ fontSize: size.holiday }}
+          >
+            {holiday.name}
+          </span>
+        </div>
+      ) : (
+        <>
+          {/* 2 dòng kẻ ghi chú */}
+          <div className="absolute inset-x-2.5 bottom-[40%] border-b border-stone-300" />
+          <div className="absolute inset-x-2.5 bottom-[19%] border-b border-stone-300" />
+        </>
+      )}
     </div>
   )
 }

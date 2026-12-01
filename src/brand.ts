@@ -13,6 +13,6 @@ export const BRAND = {
   website: 'copiersvn.com',
   email: 'congtycpcopiersvn@gmail.com',
   hours: 'Thứ 2 – Thứ 7: 7h45 – 17h00',
-  addresses: ['49/2 ĐT743C, P. Dĩ An, TP.HCM', '178/2/3A Phan Đăng Lưu, P. 3, Q. Phú Nhuận, TP.HCM'],
+  addresses: ['49/2 ĐT743C, KP. Đông Tân, P. Dĩ An, TP.HCM', '178/2/3A Phan Đăng Lưu, P. 3, Q. Phú Nhuận, TP.HCM'],
   taxCode: '0313565262',
 }
