@@ -116,8 +116,8 @@ export function CoverImage({ variant }: { variant: Variant }) {
           >
             <Logo height={82} />
             <div
-              className="leading-none font-extrabold tracking-[0.01em] whitespace-nowrap text-brand-600"
-              style={{ fontSize: 24 }}
+              className="relative leading-none font-extrabold tracking-[0.01em] whitespace-nowrap text-brand-600"
+              style={{ fontSize: 24, top: 12 }} /* chỉ dời tên công ty xuống, logo giữ nguyên chỗ */
             >
               {BRAND.companyName}
             </div>

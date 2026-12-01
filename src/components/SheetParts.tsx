@@ -97,7 +97,7 @@ export function DesktopHeader() {
           style={{ height: 'auto', width: 214, right: -49, top: 42, maxWidth: 'none', zIndex: 1 }}
         />
         <img
-          src={asset('/covers/bold-orange-2027-with-swooshes.png')}
+          src={asset('/covers/year.png')}
           alt="2027"
           draggable={false}
           className="relative"

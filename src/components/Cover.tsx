@@ -94,7 +94,7 @@ function ServiceCards({ size }: { size: number }) {
 function ProductPill({ fontSize }: { fontSize: number }) {
   return (
     <div
-      className="flex items-center justify-center gap-[0.55em] rounded-full border border-brand-400/40 bg-[#fff1e4] font-semibold whitespace-nowrap"
+      className="flex items-center justify-center gap-[0.55em] rounded-xl border border-brand-400/30 bg-[#fff1e4] font-semibold whitespace-nowrap"
       style={{ fontSize, padding: '0.55em 1em', color: '#3b2a20' }}
     >
       {COVER_TEXT.front.products.map((p) => (
