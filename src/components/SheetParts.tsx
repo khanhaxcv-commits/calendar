@@ -80,6 +80,7 @@ export function DesktopHeader() {
         display: 'grid',
         gridTemplateColumns: '1fr auto 1fr',
         alignItems: 'center',
+        zIndex: 30, // header (2027 + cành mai) luôn nằm trên mọi ảnh của trang
       }}
     >
       <div className="flex justify-start">
@@ -93,14 +94,14 @@ export function DesktopHeader() {
           alt=""
           draggable={false}
           className="pointer-events-none absolute select-none"
-          style={{ height: 'auto', width: 214, right: -49, top: 42, maxWidth: 'none' }}
+          style={{ height: 'auto', width: 214, right: -49, top: 42, maxWidth: 'none', zIndex: 1 }}
         />
         <img
           src={asset('/covers/bold-orange-2027-with-swooshes.png')}
           alt="2027"
           draggable={false}
           className="relative"
-          style={{ height: 90, width: 'auto' }}
+          style={{ height: 90, width: 'auto', zIndex: 2 }}
         />
       </div>
     </At>
