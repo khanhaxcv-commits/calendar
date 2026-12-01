@@ -35,7 +35,8 @@ export function buildMonth(month: number, year: number, today = new Date()): Mon
   const total = daysInMonth(month, year)
   // getDay(): 0 = CN … 6 = T7 → đổi về 0 = T2 … 6 = CN
   const firstWeekday = (new Date(year, month - 1, 1).getDay() + 6) % 7
-  const cellCount = Math.ceil((firstWeekday + total) / 7) * 7
+  // Luôn ít nhất 5 hàng (vd. tháng 2 bắt đầu thứ 2 chỉ cần 4 hàng) để mọi tháng cùng khung; hàng thêm là ngày tháng sau
+  const cellCount = Math.max(5, Math.ceil((firstWeekday + total) / 7)) * 7
 
   const cells: DayCell[] = []
   for (let i = 0; i < cellCount; i++) {

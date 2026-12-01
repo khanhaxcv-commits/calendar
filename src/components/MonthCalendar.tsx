@@ -18,13 +18,16 @@ const EN_MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
 
+/** Tên ngày lễ nhỏ hơn 40% so với cỡ gốc */
+const HOLIDAY_SCALE = 0.6
+
 /** Cỡ chữ (px) theo bố cục; tháng 6 hàng dùng cỡ nhỏ hơn để vừa ô. */
 const SIZES = {
-  desktop: { title: 34, en: 22, head: 18, num: 30, lunar: 16, holiday: 12 },
-  desktopCompact: { title: 34, en: 22, head: 18, num: 26, lunar: 14, holiday: 11 },
+  desktop: { title: 34, en: 22, head: 18, num: 30, lunar: 16, holiday: 12 * HOLIDAY_SCALE },
+  desktopCompact: { title: 34, en: 22, head: 18, num: 26, lunar: 14, holiday: 11 * HOLIDAY_SCALE },
   // Mặt sau: "ngày | âm" chung một hàng nên chữ nhỏ hơn mặt trước
-  desktopBack: { title: 34, en: 22, head: 18, num: 26, lunar: 13, holiday: 11.5 },
-  mobile: { title: 26, en: 15, head: 13, num: 22, lunar: 11, holiday: 8.5 },
+  desktopBack: { title: 34, en: 22, head: 18, num: 26, lunar: 13, holiday: 11.5 * HOLIDAY_SCALE },
+  mobile: { title: 26, en: 15, head: 13, num: 22, lunar: 11, holiday: 8.5 * HOLIDAY_SCALE },
 }
 /** Chiều cao 1 hàng ngày (px) ở bản ngang */
 const ROW_H = 98.6
