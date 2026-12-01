@@ -62,8 +62,11 @@ function NotesPanel({ w, h, headerH, lineGap, fontSize }: { w: number; h: number
   )
 }
 
-/** Cột phải (ảnh sản phẩm / ghi chú): bắt đầu sau khung lịch + khe 28px, kết thúc cách mép phải đúng MONTH_PAD */
-const RIGHT_X = DESIGN.desktop.sides.front.calendar.x + DESIGN.desktop.sides.front.calendar.w + 28
+/** Khe giữa khung lịch và cột phải */
+const RIGHT_GAP = 16
+
+/** Cột phải (ảnh sản phẩm / ghi chú): bắt đầu sau khung lịch + khe RIGHT_GAP, kết thúc cách mép phải đúng MONTH_PAD */
+const RIGHT_X = DESIGN.desktop.sides.front.calendar.x + DESIGN.desktop.sides.front.calendar.w + RIGHT_GAP
 const RIGHT_W = DESIGN.desktop.w - MONTH_PAD - RIGHT_X
 
 function DesktopArtwork({ side, month }: { side: Side; month: number }) {

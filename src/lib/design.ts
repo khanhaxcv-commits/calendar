@@ -25,8 +25,8 @@ export const DESIGN: Record<'desktop' | 'mobile', { w: number; h: number; sides:
     w: 1114,
     h: 849, // 21 × 16 cm (khổ in ngang)
     sides: {
-      front: { calendar: { x: MONTH_PAD, y: 162, w: 660, h: 597.4 } },
-      back: { calendar: { x: MONTH_PAD, y: 162, w: 660, h: 597.4 } },
+      front: { calendar: { x: MONTH_PAD, y: 162, w: 700, h: 597.4 } },
+      back: { calendar: { x: MONTH_PAD, y: 162, w: 700, h: 597.4 } },
     },
   },
   /** Lịch dọc (điện thoại) — không có mặt sau, dùng lại mặt trước */

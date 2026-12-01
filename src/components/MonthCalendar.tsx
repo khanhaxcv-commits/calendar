@@ -52,8 +52,16 @@ function HolidayName({ holiday, fontSize, className = '' }: { holiday: Holiday; 
       const box = el.parentElement!
       const pad = parseFloat(getComputedStyle(box).paddingLeft) + parseFloat(getComputedStyle(box).paddingRight)
       const room = box.clientWidth - pad
-      // 0.97: chừa một chút để chữ không chạm mép ô sau khi làm tròn cỡ chữ
-      if (el.scrollWidth > room) el.style.fontSize = `${((fontSize * room) / el.scrollWidth) * 0.97}px`
+      if (el.scrollWidth <= room) return
+      // Cỡ vừa khít bề ngang ô, rồi làm tròn về dạng x.9px (vd. 10.74 → 10.9);
+      // nếu x.9 làm chữ tràn ô thì lùi 1px (vd. 6.35 → 5.9) để tên không bị cắt
+      const exact = (fontSize * room) / el.scrollWidth
+      let size = Math.floor(exact) + 0.9
+      el.style.fontSize = `${size}px`
+      while (el.scrollWidth > room && size > 1) {
+        size -= 1
+        el.style.fontSize = `${size}px`
+      }
     }
     fit()
     let alive = true
@@ -63,7 +71,7 @@ function HolidayName({ holiday, fontSize, className = '' }: { holiday: Holiday; 
     }
   }, [fontSize, holiday.name])
   return (
-    <div className={`w-full overflow-hidden px-[3px] text-center ${className}`}>
+    <div className={`w-full overflow-hidden text-center ${className}`}>
       <span
         ref={ref}
         className={`inline-block leading-[1.15] font-semibold whitespace-nowrap ${holiday.dayOff ? 'text-sun-600' : 'text-brand-600'}`}

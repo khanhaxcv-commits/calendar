@@ -10,6 +10,7 @@ import type { Variant } from './MonthCalendar'
 import { Artwork } from '../template/Artwork'
 import { At, DesktopBackground, DesktopFooter, DesktopHeader, NAVY } from './SheetParts'
 import { asset } from '../lib/asset'
+import { PhotoGrid, THANKS_COLUMNS } from './CoverBack'
 
 /** Nội dung chữ trên 2 trang bìa */
 const COVER_TEXT = {
@@ -30,6 +31,17 @@ const COVER_TEXT = {
     thanks: 'Xin trân trọng cảm ơn!',
   },
 }
+
+/** Khoảng trống thân trang (bản ngang): dưới header, trên footer (footer bắt đầu ở y = 769) */
+const BODY_TOP = 144
+const BODY_BOTTOM = 769
+/**
+ * Bìa sau: cột chữ | cột lưới ảnh. Lưới ảnh giữ đúng tỉ lệ nên chiều cao tỉ lệ với bề ngang;
+ * cột ảnh rộng hơn một chút để cao bằng cột chữ (tiêu đề + đoạn văn + dịch vụ + sản phẩm).
+ */
+const COL_GAP = 20
+const LEFT_W = 520
+const RIGHT_W = DESIGN.desktop.w - PAGE_PAD * 2 - COL_GAP - LEFT_W
 
 /* ---------- Biểu tượng dịch vụ (Font Awesome Pro) ---------- */
 const ServiceIcons = {
@@ -167,46 +179,6 @@ function Thanks({ fontSize, color = NAVY }: { fontSize: number; color?: string }
   )
 }
 
-/** Khung ảnh đội ngũ + 3 số liệu (kinh nghiệm, khu vực SLA, nhóm thiết bị) — mặt trước bìa sau, bản ngang */
-const STATS: { value: string; unit?: string; label: string }[] = [
-  { value: '10+', unit: 'năm', label: 'Kinh nghiệm từ 2015' },
-  { value: '27', label: 'Khu vực có SLA' },
-  { value: '4', label: 'Nhóm thiết bị cho thuê' },
-]
-
-function TeamStatsCard({ src, w }: { src: string; w: number }) {
-  const inner = w - 10 // trừ viền trắng 5px hai bên
-  return (
-    <div
-      className="flex flex-col overflow-hidden rounded-[18px] border-[5px] border-white bg-white"
-      style={{ width: w, height: '100%', boxShadow: '0 14px 32px rgba(120,60,10,0.22)' }}
-    >
-      <img
-        src={src}
-        alt="Đội ngũ CopiersVN trước văn phòng"
-        draggable={false}
-        className="block select-none"
-        style={{ width: inner, height: inner * (9 / 16), objectFit: 'cover', borderRadius: '13px 13px 0 0', flex: 'none' }}
-      />
-      <div className="grid flex-1 grid-cols-3 py-[16px]">
-        {STATS.map((st, i) => (
-          <div
-            key={st.label}
-            className={`flex flex-col items-center justify-center gap-1.5 px-1 text-center ${i < STATS.length - 1 ? 'border-r border-stone-200' : ''}`}
-          >
-            <div className="leading-none font-extrabold" style={{ color: '#c2570c', fontSize: 30 }}>
-              {st.value}
-              {st.unit && <span className="ml-1.5 text-[15px] font-bold">{st.unit}</span>}
-            </div>
-            <div className="text-[13px] leading-tight font-medium whitespace-nowrap text-stone-600">{st.label}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/* ---------- Bản ngang (máy tính) ---------- */
 function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
   const { w, h } = DESIGN.desktop
   const t = COVER_TEXT
@@ -258,16 +230,25 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
       ) : (
         <>
           {/* Hai cột cùng mép trên (ngang tiêu đề Tri ân khách hàng) và cùng đáy; lời cảm ơn ở giữa trang bên dưới */}
-          <At x={PAGE_PAD} y={296} style={{ width: DESIGN.desktop.w - PAGE_PAD * 2 }}>
-            <div className="grid items-stretch" style={{ gridTemplateColumns: `560px ${DESIGN.desktop.w - PAGE_PAD * 2 - 560 - 20}px`, columnGap: 20 }}>
-              <div className="flex flex-col justify-between gap-5">
+          {/* Cả khối nội dung căn giữa theo chiều dọc trong khoảng trống giữa header và footer */}
+          <At
+            x={PAGE_PAD}
+            y={BODY_TOP}
+            style={{ width: DESIGN.desktop.w - PAGE_PAD * 2, height: BODY_BOTTOM - BODY_TOP, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}
+          >
+            <div className="grid items-stretch" style={{ gridTemplateColumns: `${LEFT_W}px ${RIGHT_W}px`, columnGap: COL_GAP }}>
+              <div className="flex flex-col justify-between gap-2.5">
                 <h1 className="leading-none font-extrabold tracking-tight text-brand-500" style={{ fontSize: 44 }}>
                   {t.back.title}
                 </h1>
                 <Paragraph fontSize={15.5}>{t.back.body}</Paragraph>
                 <QuoteServicesCard size={100} />
+                <ProductPill fontSize={14} />
               </div>
-              <TeamStatsCard src={t.front.photo} w={DESIGN.desktop.w - PAGE_PAD * 2 - 560 - 20} />
+              {/* Cột phải: lưới ảnh hoạt động (giữ đúng tỉ lệ ảnh gốc) */}
+              <div className="flex items-start">
+                <PhotoGrid columns={THANKS_COLUMNS} width={RIGHT_W} gap={10} />
+              </div>
             </div>
             <div className="mt-[34px]">
               <Thanks fontSize={22} color="#ea580c" />

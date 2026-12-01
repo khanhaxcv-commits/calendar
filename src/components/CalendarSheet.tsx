@@ -39,6 +39,9 @@ export const CalendarSheet = memo(function CalendarSheet({
           info.cover === 'intro' && variant === 'desktop' ? (
             // Mặt sau trang giới thiệu: bộ ảnh hoạt động (kiểu A)
             <CoverBack />
+          ) : info.cover === 'back' && variant === 'desktop' ? (
+            // Mặt sau bìa sau: giống mặt sau bìa trước (bộ ảnh hoạt động kiểu B)
+            <CoverBack layout="b" />
           ) : (
             // Các mặt sau còn lại: giấy trắng trơn
             <div className="rounded-2xl bg-white" style={{ width: w, height: h }} />

@@ -22,6 +22,8 @@ const SOLAR_HOLIDAYS: HolidayMap = {
   '2/9': { name: 'Quốc khánh', dayOff: true },
   '20/10': { name: 'Phụ nữ Việt Nam', dayOff: false },
   '20/11': { name: 'Nhà giáo Việt Nam', dayOff: false },
+  // Ngày Văn hóa Việt Nam: nghỉ hưởng nguyên lương từ 2026 (Nghị quyết 28/2026/QH16, hiệu lực 01/7/2026)
+  '24/11': { name: 'Văn hóa Việt Nam', dayOff: true },
   '22/12': { name: 'Thành lập QĐND', dayOff: false },
   '24/12': { name: 'Giáng sinh', dayOff: false },
 }
