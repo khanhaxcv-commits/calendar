@@ -208,7 +208,7 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
               >
                 <AwardIcon className="shrink-0 text-[40px] text-brand-500" />
                 <div className="leading-tight whitespace-nowrap">
-                  <div className="text-[26px] leading-none font-extrabold" style={{ color: NAVY }}>10+</div>
+                  <div className="text-[26px] leading-none font-extrabold" style={{ color: '#ea580c' }}>10+</div>
                   <div className="mt-1 text-[15px] font-medium text-stone-600">Năm kinh nghiệm</div>
                 </div>
               </div>
@@ -218,7 +218,7 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
           <At x={538} y={296} style={{ width: DESIGN.desktop.w - PAGE_PAD - 538 }}>
             <div className="flex flex-col gap-[15px]">
               <h1 className="leading-none font-extrabold tracking-tight" style={{ fontSize: 44 }}>
-                <span style={{ color: NAVY }}>{t.front.titleLead} </span>
+                <span className="text-brand-500">{t.front.titleLead} </span>
                 <span className="text-brand-500">{t.front.titleMain}</span>
               </h1>
               <Paragraph fontSize={15.5}>{t.front.body}</Paragraph>
