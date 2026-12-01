@@ -36,12 +36,13 @@ body {
 }
 
 /* Xuất PDF: khung in ẩn trên màn hình; khi in chỉ hiện đúng một tờ lịch khổ 21 × 16 cm */
-#print-root { display: none; }
+/* Ngoài lúc in: vẫn dựng layout (để đo chữ ngày lễ) nhưng đặt ngoài màn hình và ẩn */
+#print-root { position: fixed; top: 0; left: -100000px; visibility: hidden; pointer-events: none; }
 @media print {
   @page { size: 21cm 16cm; margin: 0; }
   html, body { height: auto !important; overflow: hidden; background: #fff !important; }
   #root { display: none !important; }
-  #print-root { display: block; }
+  #print-root { position: static; left: auto; visibility: visible; }
   .print-page { position: relative; width: 1114px; height: 849px; overflow: hidden; break-after: page; break-inside: avoid; } /* + zoom 0.712 từ PrintSheet → 21 × 16 cm */
   .print-page:last-child { break-after: auto; }
   #print-root, #print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

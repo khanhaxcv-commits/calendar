@@ -217,7 +217,8 @@ function DesktopCover({ cover }: { cover: 'front' | 'back' }) {
 
       {cover === 'front' ? (
         <>
-          <At x={PAGE_PAD} y={314}>
+          {/* +16: khối cam lệch ra trái 16px nên mép ngoài của khối cam thẳng lề trang */}
+          <At x={PAGE_PAD + 16} y={314}>
             {/* ảnh ngang 16:9 → khung chữ nhật đúng tỉ lệ để thấy trọn ảnh */}
             <div className="relative" style={{ width: 478, height: 273 }}>
               {/* khối cam lệch góc phía sau ảnh */}

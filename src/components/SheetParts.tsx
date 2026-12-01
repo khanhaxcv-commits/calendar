@@ -68,14 +68,14 @@ function CompanyCentered() {
 }
 
 /** Header 3 cụm cùng chiều cao: logo | tên công ty + slogan | năm 2027 */
-export function DesktopHeader() {
+export function DesktopHeader({ pad = PAGE_PAD }: { pad?: number } = {}) {
   return (
     /* 3 cột: logo | tên công ty | năm 2027. Hai cột ngoài cùng rộng 1fr nên tên công ty luôn nằm đúng giữa trang */
     <At
-      x={PAGE_PAD}
+      x={pad}
       y={38}
       style={{
-        width: DESIGN.desktop.w - PAGE_PAD * 2,
+        width: DESIGN.desktop.w - pad * 2,
         height: 100,
         display: 'grid',
         gridTemplateColumns: '1fr auto 1fr',

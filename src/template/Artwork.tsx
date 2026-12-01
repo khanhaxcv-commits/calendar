@@ -8,7 +8,7 @@ import { BRAND } from '../brand'
 import { ClockIcon, GlobeIcon, PenIcon, PhoneIcon, PinIcon } from '../components/icons'
 import type { Variant } from '../components/MonthCalendar'
 import { At, Company, DesktopBackground, DesktopFooter, DesktopHeader, Logo } from '../components/SheetParts'
-import { DESIGN, PAGE_PAD, type Side } from '../lib/design'
+import { DESIGN, MONTH_PAD, type Side } from '../lib/design'
 import { productForMonth } from '../lib/products'
 
 /** Khung sản phẩm của tháng: ảnh máy ở trên, tên sản phẩm ở dưới (hình chữ nhật bo góc) */
@@ -62,9 +62,9 @@ function NotesPanel({ w, h, headerH, lineGap, fontSize }: { w: number; h: number
   )
 }
 
-/** Cột phải (ảnh sản phẩm / ghi chú): bắt đầu sau khung lịch + khe 28px, kết thúc cách mép phải đúng PAGE_PAD */
+/** Cột phải (ảnh sản phẩm / ghi chú): bắt đầu sau khung lịch + khe 28px, kết thúc cách mép phải đúng MONTH_PAD */
 const RIGHT_X = DESIGN.desktop.sides.front.calendar.x + DESIGN.desktop.sides.front.calendar.w + 28
-const RIGHT_W = DESIGN.desktop.w - PAGE_PAD - RIGHT_X
+const RIGHT_W = DESIGN.desktop.w - MONTH_PAD - RIGHT_X
 
 function DesktopArtwork({ side, month }: { side: Side; month: number }) {
   const { w, h } = DESIGN.desktop
@@ -73,7 +73,7 @@ function DesktopArtwork({ side, month }: { side: Side; month: number }) {
       <DesktopBackground />
 
       {/* Header: logo · tên công ty + slogan */}
-      <DesktopHeader />
+      <DesktopHeader pad={MONTH_PAD} />
 
       {/* Mặt trước: ảnh sản phẩm · Mặt sau: khung ghi chú (thẳng hàng với lưới lịch) */}
       {side === 'front' ? (

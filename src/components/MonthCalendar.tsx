@@ -1,4 +1,6 @@
 import { buildMonth, formatLunar, type DayCell } from '../lib/calendar'
+import { useLayoutEffect, useRef } from 'react'
+import type { Holiday } from '../lib/holidays'
 import type { Side } from '../lib/design'
 
 export type Variant = 'desktop' | 'mobile'
@@ -18,16 +20,13 @@ const EN_MONTHS = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
 
-/** Tên ngày lễ nhỏ hơn 40% so với cỡ gốc */
-const HOLIDAY_SCALE = 0.6
-
 /** Cỡ chữ (px) theo bố cục; tháng 6 hàng dùng cỡ nhỏ hơn để vừa ô. */
 const SIZES = {
-  desktop: { title: 34, en: 22, head: 18, num: 30, lunar: 16, holiday: 12 * HOLIDAY_SCALE },
-  desktopCompact: { title: 34, en: 22, head: 18, num: 26, lunar: 14, holiday: 11 * HOLIDAY_SCALE },
+  desktop: { title: 34, en: 22, head: 18, num: 30, lunar: 16, holiday: 12 },
+  desktopCompact: { title: 34, en: 22, head: 18, num: 26, lunar: 14, holiday: 11 },
   // Mặt sau: "ngày | âm" chung một hàng nên chữ nhỏ hơn mặt trước
-  desktopBack: { title: 34, en: 22, head: 18, num: 26, lunar: 13, holiday: 11.5 * HOLIDAY_SCALE },
-  mobile: { title: 26, en: 15, head: 13, num: 22, lunar: 11, holiday: 8.5 * HOLIDAY_SCALE },
+  desktopBack: { title: 34, en: 22, head: 18, num: 26, lunar: 13, holiday: 11.5 },
+  mobile: { title: 26, en: 15, head: 13, num: 22, lunar: 11, holiday: 8.5 },
 }
 /** Chiều cao 1 hàng ngày (px) ở bản ngang */
 const ROW_H = 98.6
@@ -37,6 +36,43 @@ function headerColor(i: number): string {
   if (i === 6) return 'bg-gradient-to-b from-sun-500 to-sun-600'
   if (i === 5) return 'bg-gradient-to-b from-sat-500 to-sat-600'
   return 'bg-gradient-to-b from-brand-400 to-brand-600'
+}
+
+/**
+ * Tên ngày lễ luôn nằm trên 1 dòng, không cắt "...": giữ cỡ chữ gốc nếu vừa ô,
+ * dài quá thì tự thu nhỏ cỡ chữ vừa đúng bề ngang ô.
+ */
+function HolidayName({ holiday, fontSize, className = '' }: { holiday: Holiday; fontSize: number; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el?.parentElement) return
+    const fit = () => {
+      el.style.fontSize = `${fontSize}px`
+      const box = el.parentElement!
+      const pad = parseFloat(getComputedStyle(box).paddingLeft) + parseFloat(getComputedStyle(box).paddingRight)
+      const room = box.clientWidth - pad
+      // 0.97: chừa một chút để chữ không chạm mép ô sau khi làm tròn cỡ chữ
+      if (el.scrollWidth > room) el.style.fontSize = `${((fontSize * room) / el.scrollWidth) * 0.97}px`
+    }
+    fit()
+    let alive = true
+    document.fonts?.ready.then(() => alive && fit())
+    return () => {
+      alive = false
+    }
+  }, [fontSize, holiday.name])
+  return (
+    <div className={`w-full overflow-hidden px-[3px] text-center ${className}`}>
+      <span
+        ref={ref}
+        className={`inline-block leading-[1.15] font-semibold whitespace-nowrap ${holiday.dayOff ? 'text-sun-600' : 'text-brand-600'}`}
+        style={{ fontSize }}
+      >
+        {holiday.name}
+      </span>
+    </div>
+  )
 }
 
 function Cell({ cell, col, size }: { cell: DayCell; col: number; size: Size }) {
@@ -69,14 +105,7 @@ function Cell({ cell, col, size }: { cell: DayCell; col: number; size: Size }) {
         </span>
       </div>
       {/* Mọi ô canh theo mép trên nên số ngày luôn thẳng hàng; tên ngày lễ hiện đủ, được xuống dòng */}
-      {holiday && (
-        <span
-          className={`mt-0.5 leading-[1.15] font-semibold ${holiday.dayOff ? 'text-sun-600' : 'text-brand-600'}`}
-          style={{ fontSize: size.holiday }}
-        >
-          {holiday.name}
-        </span>
-      )}
+      {holiday && <HolidayName holiday={holiday} fontSize={size.holiday} className="mt-0.5" />}
     </div>
   )
 }
@@ -104,13 +133,8 @@ function NoteCell({ cell, col, size }: { cell: DayCell; col: number; size: Size 
       </div>
       {holiday ? (
         /* Ngày lễ: thay 2 dòng kẻ bằng tên ngày lễ (cùng màu với mặt có ghi ngày lễ) */
-        <div className="absolute inset-x-1 top-[44%] bottom-[6%] flex items-start justify-center text-center">
-          <span
-            className={`leading-[1.15] font-semibold ${holiday.dayOff ? 'text-sun-600' : 'text-brand-600'}`}
-            style={{ fontSize: size.holiday }}
-          >
-            {holiday.name}
-          </span>
+        <div className="absolute inset-x-1 top-[44%]">
+          <HolidayName holiday={holiday} fontSize={size.holiday} />
         </div>
       ) : (
         <>
