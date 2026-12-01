@@ -6,7 +6,7 @@ import { Fa } from './icons'
 import { asset } from '../lib/asset'
 
 /**
- * Mặt trước của bìa trước: ảnh chào năm mới (public/brand/BannerTet2027_MayInVietNam_upscaled.png) + logo ở khoảng trắng phía trên
+ * Mặt trước của bìa trước: ảnh chào năm mới (public/brand/banner1_print_upscaled.png) + logo ở khoảng trắng phía trên
  * chữ "Chúc Mừng Năm Mới" + footer thông tin công ty ở đáy trang.
  * Ảnh rộng theo bề ngang trang, bám mép trên; phần dưới là nền cùng tông với đáy ảnh.
  */
@@ -102,7 +102,7 @@ export function CoverImage({ variant }: { variant: Variant }) {
   return (
     <div className="relative overflow-hidden rounded-2xl" style={{ width: w, height: h, background: '#fcfbfa' }}>
       <img
-        src={asset('/brand/BannerTet2027_MayInVietNam_upscaled.png')}
+        src={asset('/brand/banner1_print_upscaled.png')}
         alt="Chúc mừng năm mới 2027 — giải pháp thiết bị văn phòng"
         draggable={false}
         className="absolute top-0 left-0 w-full"
